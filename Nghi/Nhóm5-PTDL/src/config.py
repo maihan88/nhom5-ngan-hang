@@ -123,6 +123,12 @@ NHAN_CHI_SO = {
     "so_luong_su_kien": "Số sự kiện",
     "roa_nam": "ROA năm (%)",
     "roe_nam": "ROE năm (%)",
+    "roe_4_quy": "ROE 4 quý gần nhất (%)",
+    "pb": "P/B (lần)",
+    "pe": "P/E (lần)",
+    "tang_truong_tin_dung_yoy": "Tăng trưởng tín dụng so cùng kỳ (%)",
+    "tang_truong_huy_dong_yoy": "Tăng trưởng huy động so cùng kỳ (%)",
+    "tang_truong_lnst_4_quy": "Tăng trưởng LNST 4 quý so cùng kỳ (%)",
 }
 # Tên ngắn (dùng cho trục heatmap, nhãn gọn)
 TEN_NGAN = {"roa": "ROA", "roe": "ROE", "nim": "NIM", "npl": "NPL", "car": "CAR", "ldr": "LDR",

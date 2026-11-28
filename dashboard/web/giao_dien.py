@@ -7,6 +7,7 @@ một câu nhận định. Màu ngân hàng theo quy ước của Nghi (src/conf
 Đổi màu: sửa BANG_MAU dưới đây và .streamlit/config.toml (màu nền, sidebar, widget của Streamlit).
 """
 import base64
+import re
 import html as _html
 
 import numpy as np
@@ -245,8 +246,30 @@ table.bang a { text-decoration: none; color: inherit; }
 .the-so .o:nth-child(6) { animation-delay: .30s; }
 .the-so .o:hover { transform: translateY(-2px); border-color: var(--nhan); box-shadow: 0 6px 18px rgba(23,24,28,.08); }
 
+/* ---------- Tô nổi tên ngân hàng trong câu nhận định (vệt bút dạ quang quét qua) ---------- */
+.nhan-dinh .cau mark { color: inherit; background: linear-gradient(transparent 60%, var(--nhan-nhat) 60%) no-repeat;
+  background-size: 0% 100%; animation: to-noi .7s .35s ease-out forwards; padding: 0 2px; border-radius: 2px; }
+@keyframes to-noi { to { background-size: 100% 100%; } }
+
+/* ---------- Thanh tỷ lệ (xác suất, thanh trong bảng) chạy từ 0 lên giá trị thật ---------- */
+.thanh-chay { transform-origin: left center; animation: mo-thanh .9s cubic-bezier(.2,.7,.2,1) .15s both; }
+@keyframes mo-thanh { from { transform: scaleX(0); } }
+
+/* ---------- Dòng bảng hiện dần từ trên xuống; thẻ đổi viền khi rê chuột ---------- */
+table.bang tbody tr { animation: hien .35s ease-out both; }
+table.bang tbody tr:nth-child(2) { animation-delay: .04s; } table.bang tbody tr:nth-child(3) { animation-delay: .08s; }
+table.bang tbody tr:nth-child(4) { animation-delay: .12s; } table.bang tbody tr:nth-child(5) { animation-delay: .16s; }
+table.bang tbody tr:nth-child(6) { animation-delay: .20s; } table.bang tbody tr:nth-child(7) { animation-delay: .24s; }
+table.bang tbody tr:nth-child(n+8) { animation-delay: .28s; }
+table.bang tbody tr td:first-child { box-shadow: inset 0 0 0 transparent; transition: box-shadow .15s ease; }
+table.bang tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--nhan); }
+div[class*="st-key-the-"] { transition: border-color .2s ease, box-shadow .2s ease; }
+div[class*="st-key-the-"]:hover { border-color: var(--ke2) !important; box-shadow: 0 6px 22px rgba(23,24,28,.07); }
+
 @media (prefers-reduced-motion: reduce) {
-  .bang-dien .chay, .nhan-dinh, .dau-trang, div[class*="st-key-the-"], .the-so .o { animation: none !important; }
+  .bang-dien .chay, .nhan-dinh, .dau-trang, div[class*="st-key-the-"], .the-so .o, table.bang tbody tr,
+  .thanh-chay { animation: none !important; }
+  .nhan-dinh .cau mark { animation: none; background-size: 100% 100%; }
   .bang-dien .khung { overflow-x: auto; }
   .the-so .o:hover { transform: none; }
 }
@@ -302,8 +325,17 @@ def dau_trang(nho, tieu_de, phu=None):
             f"{f'<span class=phu>{phu}</span>' if phu else ''}</div>")
 
 
+def _to_noi_ten(cau):
+    """Bọc tên ngân hàng (tên đầy đủ hoặc mã) trong <mark> để CSS tô nổi; chỉ đụng chữ, không đụng thẻ HTML."""
+    ten = sorted(list(cf.TEN_DAY_DU.values()) + list(cf.TEN_DAY_DU), key=len, reverse=True)
+    mau = re.compile(r"(?<![\w>])(" + "|".join(map(re.escape, ten)) + r")(?![\w<])")
+    return "".join(mau.sub(r"<mark>\1</mark>", phan) if not phan.startswith("<") else phan
+                   for phan in re.split(r"(<[^>]+>)", cau))
+
+
 def nhan_dinh(cau, nho="Nhận định", phu=None, ben_phai=""):
     """Câu nhận định duy nhất của trang."""
+    cau = _to_noi_ten(cau)
     st.html(f"<div class='nhan-dinh'><div style='flex:1 1 420px;min-width:0'><div class='nho'>{e(nho)}</div>"
             f"<p class='cau'>{cau}</p>{f'<div class=phu>{phu}</div>' if phu else ''}</div>"
             f"{f'<div style=display:flex;gap:8px;flex-wrap:wrap>{ben_phai}</div>' if ben_phai else ''}</div>")
@@ -413,6 +445,14 @@ def dumbbell(dong, mau_qd, mau_tn):
             f"width:{vt(hi) - vt(lo):.1f}%;top:30px;height:4px;border-radius:2px;background:{vach}'></div>{cham}</div>"
             f"<div class='nguon'>{r.get('ghi', '')}</div></div>")
     st.html("".join(html))
+
+
+def bang_so(df, nhan="Xem bảng số", dinh_dang=None, an_chi_so=True, cao=None):
+    """Bảng số đi kèm biểu đồ (thu gọn): để đọc chính xác từng giá trị mà không phải rê chuột, và để người dùng
+    trình đọc màn hình / in ấn vẫn có đủ số liệu. dinh_dang: {cột: "%.2f%%"} theo cú pháp printf của Streamlit."""
+    with st.expander(nhan, icon=":material/table_view:"):
+        cfg = {c: st.column_config.NumberColumn(c, format=f) for c, f in (dinh_dang or {}).items()}
+        st.dataframe(df, width="stretch", hide_index=an_chi_so, column_config=cfg, height=cao or "auto")
 
 
 def chan_trang():

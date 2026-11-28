@@ -16,7 +16,8 @@ b4 = ds["tong_hop"]
 
 gd.dau_trang("Phương pháp", "Dữ liệu, phương pháp và giới hạn",
              f"{gd.TEN} – sản phẩm của Nhóm 5, môn Phân tích dữ liệu cho môi trường doanh nghiệp")
-gd.nhan_dinh("Năm câu hỏi về sinh lời, an toàn và giá cổ phiếu của 8 ngân hàng niêm yết.", "Tóm tắt",
+gd.nhan_dinh("Ba câu hỏi về 8 ngân hàng niêm yết: có an toàn không, làm ăn có tốt và đang lớn không, giá có xứng không.",
+             "Tóm tắt",
              phu=f"Báo cáo tài chính, giá cổ phiếu và tin doanh nghiệp giai đoạn {dl.giai_doan()}, tự cập nhật khi có quý mới.")
 
 sk = ds["su_kien_chi_tiet"]
@@ -27,30 +28,41 @@ gd.the_so([
     {"nhan": "Tin doanh nghiệp", "so": so(len(sk), 0, ""), "ghi": "6 loại, có rà soát tay"},
 ], rong=200)
 
-# ---- Năm câu hỏi -----------------------------------------------------------------------------------------
+# ---- Ba câu hỏi lớn ---------------------------------------------------------------------------------------
 CAU = [
-    ("1", "Ngân hàng nào sinh lời (ROA, ROE) cao nhất, vị trí dẫn đầu có ổn định không?",
-     "Xếp hạng ROA, ROE cả năm", "Bản tin · So sánh", "so_sanh", "Gia Nghi"),
-    ("2", "Quốc doanh và tư nhân có khác biệt về NIM, nợ xấu, CAR không?",
-     "So sánh bình quân hai nhóm, kiểm định thống kê", "So sánh", "so_sanh", "Gia Nghi"),
-    ("3", "Chỉ số tài chính nào liên hệ rõ nhất với biến động giá cổ phiếu trong quý?",
-     "Đo mức độ đi cùng nhau (tương quan)", "Dự báo", "du_bao", "Gia Nghi"),
-    ("4", "Dự đoán được giá quý sau tăng hay không? Thêm sự kiện doanh nghiệp có giúp không?",
-     "Mô hình xác suất tăng giá (hồi quy logistic), có và không có dữ liệu sự kiện", "Dự báo", "du_bao", "Mạnh Quân"),
-    ("5", "Gom theo đặc điểm tài chính có hình thành nhóm rõ ràng không?", "Gom nhóm theo mức tương đồng (K-Means)",
-     "Phân nhóm", "phan_nhom", "Mạnh Quân"),
+    ("1", "An toàn?", [
+        ("Quốc doanh và tư nhân có khác nhau về nợ xấu, CAR, NIM không?",
+         "So sánh bình quân hai nhóm, kiểm định thống kê (t-test / Mann-Whitney)", "So sánh", "so_sanh", "Gia Nghi")]),
+    ("2", "Làm ăn tốt, đang lớn?", [
+        ("Ngân hàng nào sinh lời cao, ổn định và tăng trưởng đều?",
+         "Xếp hạng ROA, ROE cả năm; tăng trưởng tín dụng, huy động, lợi nhuận so cùng kỳ", "Bản tin · So sánh",
+         "so_sanh", "Gia Nghi"),
+        ("Ngân hàng nào cùng “kiểu” tài chính với nhau?", "Gom nhóm theo mức tương đồng (K-Means, PCA)", "Phân nhóm",
+         "phan_nhom", "Mạnh Quân")]),
+    ("3", "Giá có xứng?", [
+        ("P/B có tương xứng với ROE không? Ngân hàng nào đang rẻ hay đắt so với chất lượng?",
+         "Biểu đồ P/B–ROE, đường xu hướng, chia 4 ô theo trung vị", "Định giá", "dinh_gia", "Gia Nghi"),
+        ("Chỉ số tài chính nào liên hệ với lợi suất cổ phiếu?", "Đo mức độ đi cùng nhau (Pearson, Spearman, hiệu chỉnh Holm)",
+         "Dự báo", "du_bao", "Gia Nghi"),
+        ("Xác suất giá tăng quý tới? Thêm sự kiện doanh nghiệp có giúp không?",
+         "Mô hình xác suất tăng giá (hồi quy logistic), có và không có dữ liệu sự kiện", "Dự báo", "du_bao", "Mạnh Quân")]),
 ]
+dong_cau = []
+for a, lon, con in CAU:
+    for i, (b, c, d, lk, ng) in enumerate(con):
+        o_lon = (f"<td rowspan='{len(con)}' class='trai' style='vertical-align:top'><div style='display:flex;gap:10px;"
+                 f"align-items:center'><span class='num' style='display:inline-flex;width:26px;height:26px;border-radius:7px;"
+                 f"background:var(--nhan-nhat);color:var(--nhan-chu);align-items:center;justify-content:center;"
+                 f"font-weight:700;flex:none'>{a}</span><b>{lon}</b></div></td>") if i == 0 else ""
+        dong_cau.append(f"<tr>{o_lon}<td class='trai chu' style='font-weight:500'>{b}</td>"
+                        f"<td class='trai chu' style='color:var(--muc2)'>{c}</td><td class='trai chu'><a href='{lk}' "
+                        f"target='_self' style='color:var(--nhan-chu);font-weight:600'>{d}</a></td>"
+                        f"<td class='trai chu'>{ng}</td></tr>")
 with gd.the("cau-hoi"):
-    gd.tieu_the("Câu hỏi nghiên cứu")
-    st.html("<div class='cuon'><table class='bang' style='min-width:760px'><thead><tr><th>#</th><th class='trai'>Câu hỏi</th>"
-            "<th class='trai'>Phương pháp</th><th class='trai'>Xem ở</th><th class='trai'>Phụ trách</th></tr></thead><tbody>"
-            + "".join(f"<tr><td><span class='num' style='display:inline-flex;width:26px;height:26px;border-radius:7px;"
-                      f"background:var(--nhan-nhat);color:var(--nhan-chu);align-items:center;justify-content:center;"
-                      f"font-weight:700'>{a}</span></td><td class='trai chu' style='font-weight:500'>{b}</td>"
-                      f"<td class='trai chu' style='color:var(--muc2)'>{c}</td><td class='trai chu'><a href='{lk}' "
-                      f"target='_self' style='color:var(--nhan-chu);font-weight:600'>{d}</a></td>"
-                      f"<td class='trai chu'>{ng}</td></tr>" for a, b, c, d, lk, ng in CAU)
-            + "</tbody></table></div>")
+    gd.tieu_the("Câu hỏi nghiên cứu", "3 câu hỏi lớn của nhà đầu tư, trả lời bằng 6 câu hỏi phân tích")
+    st.html("<div class='cuon'><table class='bang' style='min-width:820px'><thead><tr><th class='trai'>Câu hỏi lớn</th>"
+            "<th class='trai'>Câu hỏi phân tích</th><th class='trai'>Phương pháp</th><th class='trai'>Xem ở</th>"
+            "<th class='trai'>Phụ trách</th></tr></thead><tbody>" + "".join(dong_cau) + "</tbody></table></div>")
 
 # ---- Quy trình -------------------------------------------------------------------------------------------------
 nam_car = sorted(b4.loc[b4["car_nguon"].isin(cf.CAR_NGUON_SO_THAT), "nam"].unique())
@@ -58,12 +70,12 @@ nam_cuoi = int(b4["nam"].max())
 BUOC = [
     ("01", "Thu thập", "Mai Hân", "Báo cáo tài chính quý, nợ xấu, giá cổ phiếu và sự kiện quyền từ VNDirect; CAR từ báo cáo tỷ lệ an toàn vốn của ngân hàng (PDF); "
      "tin công bố thông tin từ CafeF. Lưu bản gốc để đối chiếu."),
-    ("02", "Làm sạch", "Mai Hân", "Thống nhất đơn vị; tính ROA, ROE, NIM, LDR; quý chưa có CAR công bố dùng số cuối năm gần nhất; "
-     "xếp tin vào 6 loại sự kiện, có rà soát tay."),
+    ("02", "Làm sạch", "Mai Hân", "Thống nhất đơn vị; tính ROA, ROE, NIM, LDR, tăng trưởng, EPS, BVPS, P/E, P/B; quý chưa có "
+     "CAR công bố dùng số cuối năm gần nhất; xếp tin vào 6 loại sự kiện, có rà soát tay."),
     ("03", "Định nghĩa “tăng”", "Mai Hân", "Giá 45 ngày sau khi kết thúc quý sau (lúc báo cáo tài chính đã công bố) "
      "cao hơn cùng mốc của quý này."),
-    ("04", "Thống kê", "Gia Nghi", "Xếp hạng ROA, ROE cả năm; so sánh quốc doanh – tư nhân; đo mức độ đi cùng nhau giữa chỉ số "
-     "tài chính và giá cổ phiếu."),
+    ("04", "Thống kê", "Gia Nghi", "Xếp hạng ROA, ROE cả năm; tăng trưởng đều; so sánh quốc doanh – tư nhân; P/B so với ROE; "
+     "đo mức độ đi cùng nhau giữa chỉ số tài chính và giá cổ phiếu."),
     ("05", "Mô hình", "Mạnh Quân", f"Mô hình xác suất tăng giá học từ {b4['nam'].min()}–{nam_test - 1}, thử trên {nam_test}; "
      "gom ngân hàng thành nhóm theo đặc điểm tài chính."),
     ("06", "Bản tin", "Mai Hân", "Khi có quý mới, số liệu, câu nhận định và mô hình đều được tính lại tự động."),
@@ -83,7 +95,7 @@ with gd.the("quy-trinh"):
 
 # ---- Dữ liệu · mô hình · nhóm ----------------------------------------------------------------------------------
 BANG = [("tong_hop", "Bảng tổng hợp", "Mỗi dòng là một ngân hàng trong một quý: chỉ số, giá, sự kiện"),
-        ("tai_chinh_quy", "Tài chính quý", "Số liệu báo cáo tài chính (tỷ đồng) và chỉ số (%)"),
+        ("tai_chinh_quy", "Tài chính quý", "Số liệu báo cáo tài chính (tỷ đồng), chỉ số (%), tăng trưởng, EPS, BVPS"),
         ("gia_ngay", "Giá theo ngày", "Giá đóng cửa, giá điều chỉnh, khối lượng"),
         ("gia_quy", "Giá theo quý", "Lợi suất quý, biên độ giá, giá quý sau tăng hay không"),
         ("su_kien_chi_tiet", "Tin doanh nghiệp", "Mỗi dòng một tin: ngày, loại, tiêu đề, đường dẫn nguồn"),
@@ -129,7 +141,10 @@ with c2:
 GIOI_HAN = [
     ("CAR chỉ có số cuối năm", f"Số công bố {nam_car[0]}–{nam_car[-1]}; các quý khác dùng số cuối năm gần nhất."
      + (f" Năm {nam_car[-1] + 1}–{nam_cuoi} chưa có số công bố." if nam_car[-1] < nam_cuoi else "")),
-    ("ROA, ROE, NIM theo quý được năm hóa", "Nhân 4 nên dao động hơn số cả năm; phần xếp hạng dùng số cả năm."),
+    ("ROA, ROE, NIM theo quý được năm hóa", "Nhân 4 nên dao động hơn số cả năm; phần xếp hạng dùng số cả năm, phần định "
+     "giá dùng ROE 4 quý gần nhất."),
+    ("P/E, P/B tính bằng báo cáo của chính quý đó", "Báo cáo công bố khoảng một tháng sau cuối quý; số cổ phiếu lấy từ vốn góp "
+     "/ mệnh giá, chưa trừ cổ phiếu quỹ."),
     ("Tin được phân loại tự động", "Tin hợp tác, chuyển đổi số 2021–2024 có thể bị thiếu; tin từ 2026 chưa được rà soát tay."),
     ("Mô hình học trên ít dữ liệu", f"Học từ {kq['n_train']} quý-ngân hàng, thử trên {kq['n_test']} – kết quả chỉ để "
      "tham khảo, không phải khuyến nghị đầu tư."),

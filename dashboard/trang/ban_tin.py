@@ -60,7 +60,7 @@ with gd.the("xep-hang"):
     for i, r in bang.iterrows():
         p = r["xac_suat"]
         thanh = (f"<span style='display:inline-block;width:56px;height:6px;background:var(--mat2);border-radius:3px;"
-                 f"vertical-align:middle;margin-right:8px;position:relative'><span style='position:absolute;left:0;top:0;"
+                 f"vertical-align:middle;margin-right:8px;position:relative'><span class='thanh-chay' style='position:absolute;left:0;top:0;"
                  f"height:6px;border-radius:3px;width:{p * 56:.0f}px;background:{'var(--nhan)' if p >= 0.5 else 'var(--nen-xam)'}'>"
                  f"</span></span><b>{p:.0%}</b>")
         lop_q = "len" if r["ty_suat_sinh_loi_quy"] >= 0 else "xuong"
@@ -91,6 +91,10 @@ with gd.the("bump"):
            + (f" · {vua_qua['ma_nh']} vượt lên năm {int(vua_qua['nam'])}" if vua_qua["ma_nh"] != a else ""))
     gd.tieu_the("Thứ hạng ROE theo năm", phu, f"{int(xh['nam'].min())}–{int(xh['nam'].max())}")
     bd.ve(bd.bump(xh, noi_bat, cao=360), key="bt_bump")
+    b = xh.assign(o=[f"#{int(h)} · {so(v)}" for h, v in zip(xh["hang"], xh["gia_tri"])]).pivot(index="ma_nh", columns="nam", values="o")
+    b.columns = [str(int(c)) for c in b.columns]
+    gd.bang_so(b.loc[xh[xh["nam"] == xh["nam"].max()].sort_values("hang")["ma_nh"]].rename_axis("Ngân hàng"),
+               "Xem bảng số: hạng và ROE cả năm", an_chi_so=False)
 
 with gd.the("co-phieu"):
     ky_gia = st.session_state.get("bt_kygia") or "Trong quý"
@@ -115,13 +119,17 @@ with gd.the("co-phieu"):
                          label_visibility="collapsed")
     if ky_gia == "Trong quý":
         bd.ve(bd.loi_suat_quy(ac, cao=360), key="bt_quy")
-    elif ky_gia == "12 tháng":
-        gia = dl.gia_12_thang(ds["gia_ngay"])
-        bd.ve(bd.duong(gia, "ngay", "thay_doi", [tot, kem], trung_vi=False, le=0, nhan_tat_ca=True, dau=True, cao=440),
-              key="bt_gia")
     else:
-        bd.ve(bd.duong(g21, "ngay", "thay_doi", [tot21, kem21], trung_vi=False, le=0, nhan_tat_ca=True, dau=True,
-                       cao=440), key="bt_gia21")
+        gia = dl.gia_12_thang(ds["gia_ngay"]) if ky_gia == "12 tháng" else g21
+        noi = [tot, kem] if ky_gia == "12 tháng" else [tot21, kem21]
+        bd.ve(bd.duong(gia, "ngay", "thay_doi", noi, trung_vi=False, le=0, nhan_tat_ca=True, dau=True, cao=440),
+              key="bt_gia" if ky_gia == "12 tháng" else "bt_gia21")
+        g = gia.sort_values("ngay").groupby("ma_nh").agg(dau=("gia_dong_cua_dieu_chinh", "first"),
+                                                         cuoi=("gia_dong_cua_dieu_chinh", "last"),
+                                                         thay_doi=("thay_doi", "last"))
+        g = g.sort_values("thay_doi", ascending=False).rename_axis("Ngân hàng").rename(columns={
+            "dau": f"Giá {gia['ngay'].min():%d/%m/%Y}", "cuoi": f"Giá {gia['ngay'].max():%d/%m/%Y}", "thay_doi": "Thay đổi"})
+        gd.bang_so(g, an_chi_so=False, dinh_dang={c: "%.2f" for c in g.columns[:2]} | {"Thay đổi": "%+.1f%%"})
 
 # ---- Tin doanh nghiệp --------------------------------------------------------------------------------------
 sk = ds["su_kien_chi_tiet"]

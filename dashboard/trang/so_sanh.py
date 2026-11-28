@@ -38,7 +38,7 @@ for c in TC + ["ldr"]:
     lon = gt.abs().max() or 1
     o = "".join(
         f"<td><div style='display:flex;align-items:center;justify-content:flex-end;gap:10px'>"
-        f"<span style='display:inline-block;height:8px;border-radius:2px;width:{abs(gt[m]) / lon * 70:.0f}px;"
+        f"<span class='thanh-chay' style='display:inline-block;height:8px;border-radius:2px;width:{abs(gt[m]) / lon * 70:.0f}px;"
         f"background:var(--nh-{m.lower()});opacity:{1 if m == tot or not tot else .4}'></span>"
         f"<span style='{'font-weight:700' if m == tot else 'color:var(--muc2)'};min-width:64px'>"
         f"{so(gt[m], dau=c == 'ty_suat_sinh_loi_quy')}{' ●' if m == tot else ''}</span></div></td>" for m in chon)
@@ -85,8 +85,42 @@ with gd.the("xu-huong"):
     st.segmented_control("Chỉ số", cf.DS_CHI_SO, default="roe", format_func=mh.TEN_BIEN.get, key="ss_cs",
                          label_visibility="collapsed")
     bd.ve(bd.duong(d, "moc", chi_so, chon, nhan_tat_ca=True), key="ss_duong")
+    bang = d.pivot_table(index="moc", columns="ma_nh", values=chi_so)
+    bang = bang[[m for m in chon if m in bang]].assign(**{"Trung vị 8 NH": d.groupby("moc")[chi_so].median()})
+    bang.index = [str(k) if chi_so == "car" else f"Q{k[-1]}/{k[:4]}" for k in bang.index]
+    gd.bang_so(bang.iloc[::-1].rename_axis("Kỳ"), f"Xem bảng số: {mh.TEN_BIEN[chi_so]} (%)", an_chi_so=False, cao=320,
+               dinh_dang={c: "%.2f" for c in bang.columns})
     gd.nguon(cf.NHAN_CHI_SO[chi_so] + (" – số công bố cuối năm" if chi_so == "car" else
              " theo quý, đã năm hóa" if chi_so in ("roa", "roe", "nim") else " theo quý") + " · nét chấm: trung vị 8 ngân hàng")
+
+# ---- Tăng trưởng đều --------------------------------------------------------------------------------------------------
+tt = ds["tang_truong"]
+if tt is not None:
+    with gd.the("tang-truong-deu"):
+        TEN_TT = {"tin_dung": "Tín dụng", "huy_dong": "Huy động", "lnst": "Lợi nhuận sau thuế"}
+        loai = st.session_state.get("ss_tt") or "tin_dung"
+        tom = tt[(tt["cap_do"] == "tom_tat") & (tt["chi_so"] == loai)].copy()
+        tom["ma_nh"] = tom["ma_nh"].astype(str)
+        nam_tt = tt[(tt["cap_do"] == "nam") & (tt["chi_so"] == loai)]["nam"]
+        deu = tom[tom["danh_gia"] == "Nhanh và đều"]["ma_nh"].tolist()
+        gd.tieu_the("Tăng trưởng có đều không?",
+                    (f"{', '.join(deu)} vừa nhanh vừa đều" if deu else "Không ngân hàng nào vừa nhanh vừa đều")
+                    + f" · {TEN_TT[loai].lower()} {int(nam_tt.min())}–{int(nam_tt.max())}",
+                    "Mỗi chấm một ngân hàng")
+        st.segmented_control("Tăng trưởng", list(TEN_TT), default="tin_dung", format_func=TEN_TT.get, key="ss_tt",
+                             label_visibility="collapsed")
+        bd.ve(bd.tang_truong_deu(tom, chon), key="ss_tt_deu")
+        bang = tt[(tt["cap_do"] == "nam") & (tt["chi_so"] == loai)].copy()
+        bang["ma_nh"] = bang["ma_nh"].astype(str)
+        p = bang.pivot(index="ma_nh", columns="nam", values="gia_tri").reindex(cf.DS_NGAN_HANG)
+        p.columns = [str(int(c)) for c in p.columns]
+        p = p.join(tom.set_index("ma_nh")[["gia_tri", "do_lech_chuan", "danh_gia"]].rename(columns={
+            "gia_tri": "Bình quân", "do_lech_chuan": "Độ lệch chuẩn (điểm)", "danh_gia": "Đánh giá"}))
+        gd.bang_so(p.sort_values("Bình quân", ascending=False).rename_axis("Ngân hàng"),
+                   f"Xem bảng số: tăng trưởng {TEN_TT[loai].lower()} từng năm", an_chi_so=False,
+                   dinh_dang={c: "%.1f%%" for c in p.columns[:-3]} | {"Bình quân": "%.1f%%", "Độ lệch chuẩn (điểm)": "%.1f"})
+        gd.nguon("Tăng trưởng năm: số dư cuối năm (tín dụng, huy động) hoặc LNST cả năm so với năm trước. Trục dọc: bình quân "
+                 "các năm; trục ngang: độ lệch chuẩn giữa các năm. Vạch chấm: trung vị 8 ngân hàng.")
 
 # ---- Xếp hạng sinh lời · quốc doanh và tư nhân -----------------------------------------------------------------------
 c1, c2 = st.columns(2, gap="medium")
@@ -103,6 +137,10 @@ with c1, gd.the("xep-hang"):
     st.segmented_control("Thước đo", ["roe_nam", "roa_nam"], default="roe_nam", key="ss_xh", label_visibility="collapsed",
                          format_func={"roe_nam": "ROE cả năm", "roa_nam": "ROA cả năm"}.get)
     bd.ve(bd.bump(xh, chon, cao=360), key="ss_bump")
+    b = xh.assign(o=[f"#{int(h)} · {so(v)}" for h, v in zip(xh["hang"], xh["gia_tri"])]).pivot(index="ma_nh", columns="nam", values="o")
+    b.columns = [str(int(c)) for c in b.columns]
+    gd.bang_so(b.loc[xh[xh["nam"] == xh["nam"].max()].sort_values("hang")["ma_nh"]].rename_axis("Ngân hàng"),
+               an_chi_so=False)
 
 kd = ds["kiem_dinh_nhom"]
 if kd is not None:

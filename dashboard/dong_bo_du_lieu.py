@@ -7,7 +7,7 @@ Chạy lại mỗi khi Hân chạy lại pipeline hoặc Nghi/Quân cập nhật
 Nguồn (thư mục làm việc của từng người)                          ->  Đích (trong dashboard/)
   Han/PTDL_3/data/output/      6 bảng CSV + data_dictionary.csv     ->  data/
   Nghi/Nhóm5-PTDL/src/         config, data_loader, viz, thong_ke   ->  src/
-  Nghi/Nhóm5-PTDL/outputs/     4 bảng kết quả thống kê              ->  outputs/
+  Nghi/Nhóm5-PTDL/outputs/     6 bảng kết quả thống kê              ->  outputs/
   Quan/dataset_nhom5/outputs/tables/   bảng kết quả mô hình         ->  outputs/ml/
 
 Cuối cùng chạy xuat_mo_hinh.py để xuất lại mô hình (.pkl) khớp với dữ liệu vừa đồng bộ.
@@ -27,7 +27,8 @@ NGUON = [
     (NHOM / "Nghi" / "Nhóm5-PTDL" / "src", GOC / "src",
      ["__init__.py", "config.py", "data_loader.py", "viz.py", "thong_ke.py"]),
     (NHOM / "Nghi" / "Nhóm5-PTDL" / "outputs", GOC / "outputs",
-     ["thong_ke_mo_ta.csv", "xep_hang_nam.csv", "kiem_dinh_nhom.csv", "tuong_quan.csv"]),
+     ["thong_ke_mo_ta.csv", "xep_hang_nam.csv", "kiem_dinh_nhom.csv", "tuong_quan.csv",
+      "tang_truong.csv", "dinh_gia.csv"]),
     (NHOM / "Quan" / "dataset_nhom5" / "outputs" / "tables", GOC / "outputs" / "ml",
      ["model_comparison.csv", "logistic_coefficients.csv", "test_predictions.csv",
       "cluster_assignments.csv", "cluster_profiles.csv", "k_selection.csv",

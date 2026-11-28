@@ -58,6 +58,7 @@ def aggregate_quarterly(daily: pd.DataFrame) -> pd.DataFrame:
         ngay_dau=("ngay", "min"),
         ngay_cuoi=("ngay", "max"),
         gia_cuoi_quy=("gia_dong_cua_dieu_chinh", "last"),
+        gia_thuc_te_cuoi_quy=("gia_dong_cua", "last"),  # giá trên bảng điện – dùng tính P/E, P/B
         _gia_max=("gia_cao_nhat_dieu_chinh", "max"),   # chỉ để tính biên độ giá, không xuất ra
         _gia_min=("gia_thap_nhat_dieu_chinh", "min"),
         so_phien_gd=("ngay", "count"),
@@ -89,7 +90,7 @@ def aggregate_quarterly(daily: pd.DataFrame) -> pd.DataFrame:
     agg["nam"] = agg["period"].dt.year
     agg = agg[(agg["nam"] >= config.START_YEAR) & (agg["period"] <= config.END_PERIOD)]
     cols = ["ma_nh", "quy", "nam", "ngay_dau", "ngay_cuoi", "so_phien_gd",
-            "gia_dau_quy", "gia_cuoi_quy", "ty_suat_sinh_loi_quy", "bien_dong_gia_max_min",
+            "gia_dau_quy", "gia_cuoi_quy", "gia_thuc_te_cuoi_quy", "ty_suat_sinh_loi_quy", "bien_dong_gia_max_min",
             "ty_suat_sinh_loi_quy_sau", "xu_huong_quy_sau"]
     return agg[cols].sort_values(["ma_nh", "nam", "quy"]).reset_index(drop=True)
 

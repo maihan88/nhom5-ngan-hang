@@ -44,7 +44,7 @@ def fetch_statements(client: HttpClient, code: str, report_type: str = "QUARTER"
     q = (f"code:{code}~reportType:{report_type}~modelType:{model_types}"
          f"~fiscalDate:{','.join(dates)}")
     rows = client.vnd_paged("financial_statements", q, namespace="vnd_financial_statements",
-                            key=f"{code}_{report_type}_{model_types}{config.CACHE_TAG}")
+                            key=f"{code}_{report_type}_{model_types}{config.FIN_TAG}")
     df = pd.DataFrame(rows)
     if df.empty:
         log.warning("Không có BCTC %s cho %s", report_type, code)
@@ -73,7 +73,7 @@ def _pivot_items(df: pd.DataFrame) -> pd.DataFrame:
 def fetch_ratios(client: HttpClient, code: str) -> pd.DataFrame:
     q = (f"code:{code}~ratioCode:{','.join(config.RATIO_CODES)}"
          f"~reportDate:gte:{config.FIN_FROM}~reportDate:lte:{config.FIN_TO}")
-    rows = client.vnd_paged("ratios", q, namespace="vnd_ratios", key=f"{code}_bank_ratios{config.CACHE_TAG}",
+    rows = client.vnd_paged("ratios", q, namespace="vnd_ratios", key=f"{code}_bank_ratios{config.FIN_TAG}",
                             sort="reportDate:asc")
     df = pd.DataFrame(rows)
     if df.empty:
@@ -126,7 +126,7 @@ def compute_indicators(df: pd.DataFrame, car_bc: pd.DataFrame | None = None) -> 
     df["ldr"] = df["tong_du_no"] / df["tien_gui_khach_hang"] * 100
 
     # NPL, CAR từ VNDirect (dạng thập phân -> %)
-    for col in ["npl", "car", "nim_ttm_vnd", "roa_ttm_vnd", "roe_ttm_vnd"]:
+    for col in ["npl", "car", "nim_ttm_vnd", "roa_ttm_vnd", "roe_ttm_vnd", "tang_truong_cho_vay_vnd"]:
         df[col] = df[col] * 100
 
     # CAR: chỉ lấy số 31/12 (1 số/năm); quý khác điền tiếp giá trị gần nhất ĐÃ có
@@ -137,7 +137,61 @@ def compute_indicators(df: pd.DataFrame, car_bc: pd.DataFrame | None = None) -> 
     df["car"] = df.groupby("ma_nh")["car"].ffill()
     df.loc[df["car_nguon"].isna() & df["car"].notna(), "car_nguon"] = "dien_tiep_ky_truoc"
 
+    df = _tang_truong_dinh_gia(df)
     return df.drop(columns=["_ta_avg", "_eq_avg", "_ea_avg"])
+
+
+MENH_GIA = 10_000  # đồng/cổ phiếu – mệnh giá cổ phiếu ngân hàng niêm yết
+
+
+def _gia_tri_ky_truoc(df: pd.DataFrame, col: str, lui: int | str) -> pd.Series:
+    """Giá trị `col` của cùng ngân hàng ở kỳ trước: lui = số quý (vd 4 = cùng kỳ năm trước) hoặc "Q4_nam_truoc".
+    Tra theo kỳ (không dùng shift) để không bị lệch khi thiếu một quý."""
+    ky = pd.PeriodIndex.from_fields(year=df["nam"], quarter=df["quy"].str[1].astype(int), freq="Q")
+    goc = pd.Series(df[col].values, index=pd.MultiIndex.from_arrays([df["ma_nh"].values, ky]))
+    if lui == "Q4_nam_truoc":
+        can = pd.PeriodIndex.from_fields(year=df["nam"] - 1, quarter=[4] * len(df), freq="Q")
+    else:
+        can = ky - lui
+    return pd.Series(goc.reindex(pd.MultiIndex.from_arrays([df["ma_nh"].values, can])).values, index=df.index)
+
+
+def _tang_truong_dinh_gia(df: pd.DataFrame) -> pd.DataFrame:
+    """Tăng trưởng (tín dụng, huy động, LNST) và các thành phần định giá (EPS, BVPS, ROE 4 quý), tự tính từ BCTC.
+
+    - Tín dụng, huy động: số dư cuối quý so với cùng kỳ năm trước (yoy) và so với cuối năm trước (ytd – cách NHNN
+      và báo chí hay dùng, vd "tín dụng tăng 10% từ đầu năm").
+    - LNST: dùng tổng 4 quý gần nhất so cùng kỳ (LNST một quý dao động mạnh, vd VPB Q1/2022 có khoản thu một lần),
+      và lũy kế từ đầu năm so cùng kỳ (cách ngân hàng báo cáo kết quả kinh doanh).
+    - EPS 4 quý = LNST của cổ đông công ty mẹ 4 quý / số cổ phiếu cuối quý; BVPS = VCSH của cổ đông công ty mẹ /
+      số cổ phiếu cuối quý. Số cổ phiếu = vốn góp / mệnh giá 10.000 đ (chưa trừ cổ phiếu quỹ – các ngân hàng này
+      gần như không có). Dùng số cổ phiếu cuối quý cho cả 4 quý để khớp với giá thực tế cuối quý khi tính P/E.
+    - ROE 4 quý = LNST 4 quý / bình quân VCSH 5 thời điểm cuối quý – cùng công thức ROE của nhóm nhưng cộng 4 quý
+      thay vì nhân 4 một quý; dùng cho biểu đồ P/B–ROE (P/B định giá theo lợi nhuận cả năm).
+    """
+    df = df.sort_values(["ma_nh", "nam", "quy"]).copy()
+    g = df.groupby("ma_nh")
+    lnst_4q = g["loi_nhuan_sau_thue"].transform(lambda s: s.rolling(4).sum())
+    lnst_me_4q = g["lnst_cong_ty_me"].transform(lambda s: s.rolling(4).sum())
+    vcsh_bq5 = g["von_chu_so_huu"].transform(lambda s: s.rolling(5).mean())
+
+    for ten, col in [("tin_dung", "tong_du_no"), ("huy_dong", "tien_gui_khach_hang")]:
+        df[f"tang_truong_{ten}_yoy"] = (df[col] / _gia_tri_ky_truoc(df, col, 4) - 1) * 100
+        df[f"tang_truong_{ten}_ytd"] = (df[col] / _gia_tri_ky_truoc(df, col, "Q4_nam_truoc") - 1) * 100
+
+    df["_lnst_4q"] = lnst_4q
+    goc = _gia_tri_ky_truoc(df, "_lnst_4q", 4)
+    df["tang_truong_lnst_4_quy"] = (lnst_4q / goc - 1).where(goc > 0) * 100  # gốc âm/0 -> tỷ lệ vô nghĩa
+    df["_lnst_luy_ke"] = df.groupby(["ma_nh", "nam"])["loi_nhuan_sau_thue"].cumsum()
+    goc = _gia_tri_ky_truoc(df, "_lnst_luy_ke", 4)
+    df["tang_truong_lnst_luy_ke"] = (df["_lnst_luy_ke"] / goc - 1).where(goc > 0) * 100
+
+    df["so_co_phieu"] = df["von_gop"] * 1e9 / MENH_GIA / 1e6                      # triệu cổ phiếu
+    df["von_chu_so_huu_cong_ty_me"] = df["von_chu_so_huu"] - df["loi_ich_co_dong_khong_kiem_soat"].fillna(0)
+    df["eps_4_quy"] = lnst_me_4q * 1e9 / (df["so_co_phieu"] * 1e6)                 # đồng/cổ phiếu
+    df["bvps"] = df["von_chu_so_huu_cong_ty_me"] * 1e9 / (df["so_co_phieu"] * 1e6)  # đồng/cổ phiếu
+    df["roe_4_quy"] = lnst_4q / vcsh_bq5 * 100
+    return df.drop(columns=["_lnst_4q", "_lnst_luy_ke"])
 
 
 # Đối chiếu với số VNDirect công bố: chỉ số -> (tử số, mẫu số, cột VNDirect). Số VNDirect là số 4 quý gần nhất
@@ -159,6 +213,9 @@ def _doi_chieu_vnd(df: pd.DataFrame) -> pd.DataFrame:
         bq_5_diem = g[mau].transform(lambda s: s.rolling(5).mean())
         out[f"{cs}_ttm_tu_tinh"] = tong_4_quy / bq_5_diem * 100
         out[f"{cs}_ttm_vnd"] = df[vnd]
+    # Tăng trưởng và định giá: đối chiếu thẳng (VNDirect đã tính cùng khái niệm)
+    out["eps_tu_tinh"], out["eps_vnd"] = df["eps_4_quy"], df["eps_4q_vnd"]
+    out["tin_dung_yoy_tu_tinh"], out["tin_dung_yoy_vnd"] = df["tang_truong_tin_dung_yoy"], df["tang_truong_cho_vay_vnd"]
     return out
 
 
@@ -194,14 +251,19 @@ def build_bang1(client: HttpClient) -> tuple[pd.DataFrame, pd.DataFrame, pd.Data
     q4 = df[df["quy"] == "Q4"][["ma_nh", "nam", "car_vnd"]]
     car_bc = car_bc.merge(q4, on=["ma_nh", "nam"], how="left")
     df["loai_hinh_so_huu"] = df["ma_nh"].map(config.BANKS)
-    doi_chieu = _doi_chieu_vnd(df)  # trước khi lọc năm: cần cả Q4/2020 cho bình quân 5 điểm
+    doi_chieu = _doi_chieu_vnd(df)  # trước khi lọc năm: cần các quý trước 2021 cho số 4 quý
     doi_chieu = doi_chieu[doi_chieu["nam"].between(config.START_YEAR, config.END_YEAR)].reset_index(drop=True)
     df = df[df["nam"].between(config.START_YEAR, config.END_YEAR)]
 
     cols = ["ma_nh", "quy", "nam", "ngay_bctc", "loai_hinh_so_huu",
             "tong_tai_san", "von_chu_so_huu", "loi_nhuan_sau_thue", "tong_du_no",
             "roa", "roe", "nim", "npl", "car", "car_nguon", "ldr",
-            "thu_nhap_lai_thuan", "tien_gui_khach_hang", "tai_san_sinh_lai"]
+            "thu_nhap_lai_thuan", "tien_gui_khach_hang", "tai_san_sinh_lai",
+            # Tăng trưởng
+            "tang_truong_tin_dung_yoy", "tang_truong_tin_dung_ytd", "tang_truong_huy_dong_yoy",
+            "tang_truong_huy_dong_ytd", "tang_truong_lnst_4_quy", "tang_truong_lnst_luy_ke",
+            # Định giá (P/E, P/B tính ở Bảng 4 vì cần giá)
+            "lnst_cong_ty_me", "von_chu_so_huu_cong_ty_me", "so_co_phieu", "eps_4_quy", "bvps", "roe_4_quy"]
     bang1 = df[cols].sort_values(["ma_nh", "nam", "quy"]).reset_index(drop=True)
 
     annual = pd.concat(annual_frames, ignore_index=True) if annual_frames else pd.DataFrame()

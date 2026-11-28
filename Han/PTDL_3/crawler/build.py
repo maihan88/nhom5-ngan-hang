@@ -43,6 +43,27 @@ DICTIONARY = [
      "bao_cao_ngan_hang = số trong báo cáo tỷ lệ an toàn vốn của ngân hàng; vndirect = số VNDirect đúng kỳ; "
      "dien_tiep_ky_truoc = điền tiếp số thật gần nhất"),
     ("ldr", "Tỷ lệ cho vay / tiền gửi KH (hệ số thanh khoản)", "%", "tong_du_no / tien_gui_khach_hang × 100"),
+    ("tang_truong_tin_dung_yoy", "Tăng trưởng dư nợ cho vay so cùng kỳ năm trước", "%",
+     "tong_du_no / tong_du_no cùng quý năm trước − 1, × 100"),
+    ("tang_truong_tin_dung_ytd", "Tăng trưởng dư nợ cho vay từ đầu năm", "%",
+     "tong_du_no / tong_du_no cuối năm trước − 1, × 100 (cách NHNN công bố tăng trưởng tín dụng)"),
+    ("tang_truong_huy_dong_yoy", "Tăng trưởng tiền gửi khách hàng so cùng kỳ năm trước", "%",
+     "tien_gui_khach_hang / cùng quý năm trước − 1, × 100"),
+    ("tang_truong_huy_dong_ytd", "Tăng trưởng tiền gửi khách hàng từ đầu năm", "%",
+     "tien_gui_khach_hang / cuối năm trước − 1, × 100"),
+    ("tang_truong_lnst_4_quy", "Tăng trưởng LNST 4 quý gần nhất so cùng kỳ", "%",
+     "Tổng LNST 4 quý đến quý này / tổng 4 quý đến cùng quý năm trước − 1, × 100; trống nếu gốc ≤ 0"),
+    ("tang_truong_lnst_luy_ke", "Tăng trưởng LNST lũy kế từ đầu năm so cùng kỳ", "%",
+     "LNST cộng dồn từ Q1 đến quý này / cùng kỳ năm trước − 1, × 100 (cách ngân hàng báo cáo); trống nếu gốc ≤ 0"),
+    ("lnst_cong_ty_me", "LNST của cổ đông công ty mẹ trong quý", "tỷ đồng", "KQKD mã 23000 – tử số của EPS"),
+    ("von_chu_so_huu_cong_ty_me", "Vốn chủ sở hữu của cổ đông công ty mẹ cuối quý", "tỷ đồng",
+     "von_chu_so_huu − lợi ích cổ đông không kiểm soát (BCĐKT mã 14240) – tử số của BVPS"),
+    ("so_co_phieu", "Số cổ phiếu cuối quý", "triệu cổ phiếu", "Vốn góp (BCĐKT mã 14110) / mệnh giá 10.000 đ"),
+    ("eps_4_quy", "Lãi cơ bản trên cổ phiếu, 4 quý gần nhất", "đồng",
+     "Tổng lnst_cong_ty_me 4 quý / so_co_phieu cuối quý (số cổ phiếu cuối quý để khớp giá cuối quý)"),
+    ("bvps", "Giá trị sổ sách trên cổ phiếu cuối quý", "đồng", "von_chu_so_huu_cong_ty_me / so_co_phieu"),
+    ("roe_4_quy", "ROE 4 quý gần nhất", "%",
+     "Tổng LNST 4 quý / bình quân VCSH 5 thời điểm cuối quý × 100 – cùng công thức `roe` nhưng cộng 4 quý thay vì nhân 4"),
     # --- Bảng 2
     ("ngay", "Ngày giao dịch (bảng giá ngày)", "yyyy-mm-dd",
      f"VNDirect stock_prices, từ {config.PRICE_FROM} đến {config.PRICE_TO}. Các phiên ngoài "
@@ -58,6 +79,11 @@ DICTIONARY = [
     ("so_phien_gd", "Số phiên giao dịch trong quý", "phiên", ""),
     ("gia_dau_quy", "Giá đầu quý (điều chỉnh)", "nghìn đồng", "Giá đóng cửa điều chỉnh phiên cuối của quý trước"),
     ("gia_cuoi_quy", "Giá cuối quý (điều chỉnh)", "nghìn đồng", "Giá đóng cửa điều chỉnh phiên cuối của quý"),
+    ("gia_thuc_te_cuoi_quy", "Giá cuối quý (thực tế, chưa điều chỉnh)", "nghìn đồng",
+     "Giá đóng cửa trên bảng điện phiên cuối của quý – dùng tính P/E, P/B"),
+    ("pe", "P/E cuối quý (chỉ có ở Bảng 4)", "lần",
+     "gia_thuc_te_cuoi_quy × 1000 / eps_4_quy; trống nếu EPS ≤ 0"),
+    ("pb", "P/B cuối quý (chỉ có ở Bảng 4)", "lần", "gia_thuc_te_cuoi_quy × 1000 / bvps"),
     ("ty_suat_sinh_loi_quy", "Tỷ suất sinh lời cổ phiếu trong quý", "%", "(gia_cuoi_quy / gia_dau_quy − 1) × 100"),
     ("bien_dong_gia_max_min", "Biên độ dao động giá trong quý", "%", "(giá cao nhất − giá thấp nhất) / giá thấp nhất × 100, giá điều chỉnh"),
     ("ty_suat_sinh_loi_quy_sau", "Tỷ suất sinh lời kỳ tiếp theo, tính từ MỐC DỰ BÁO", "%",
@@ -137,6 +163,24 @@ ROLES = {
     "thu_nhap_lai_thuan": ("Thành phần tính toán", "Tử số của NIM", _RAW_NOTE),
     "tien_gui_khach_hang": ("Thành phần tính toán", "Mẫu số của LDR", _RAW_NOTE),
     "tai_san_sinh_lai": ("Thành phần tính toán", "Mẫu số của NIM", ""),
+    **{c: ("Biến phân tích", "CH1 mở rộng (tăng trưởng đều), dashboard",
+           "Tăng trưởng của số dư, không năm hóa") for c in
+       ["tang_truong_tin_dung_yoy", "tang_truong_tin_dung_ytd", "tang_truong_huy_dong_yoy", "tang_truong_huy_dong_ytd"]},
+    **{c: ("Biến phân tích", "CH1 mở rộng (tăng trưởng đều), dashboard",
+           "Trống khi lợi nhuận kỳ gốc ≤ 0") for c in ["tang_truong_lnst_4_quy", "tang_truong_lnst_luy_ke"]},
+    "lnst_cong_ty_me": ("Thành phần tính toán", "Tử số của EPS", _RAW_NOTE),
+    "von_chu_so_huu_cong_ty_me": ("Thành phần tính toán", "Tử số của BVPS", _RAW_NOTE),
+    "so_co_phieu": ("Thành phần tính toán", "Mẫu số của EPS, BVPS", "Nhảy bậc ở quý chia cổ tức bằng cổ phiếu"),
+    "eps_4_quy": ("Biến định giá", "P/E, dashboard", "Đối chiếu với VNDirect EPS_TR trong báo cáo kiểm tra"),
+    "bvps": ("Biến định giá", "P/B, dashboard", ""),
+    "roe_4_quy": ("Biến phân tích", "Câu hỏi P/B–ROE (giá có xứng?)",
+                  "Không thay cho `roe` trong các phân tích cũ"),
+    "gia_thuc_te_cuoi_quy": ("Thành phần tính toán", "Tử số của P/E, P/B",
+                             "Không dùng tính lợi suất (giá rơi ở ngày chia cổ tức bằng cổ phiếu)"),
+    "pe": ("Biến định giá", "Câu hỏi giá có xứng, dashboard",
+           "Tính bằng BCTC của chính quý đó – BCTC công bố sau cuối quý nên KHÔNG dùng làm đầu vào dự báo"),
+    "pb": ("Biến định giá", "Câu hỏi P/B–ROE (giá có xứng?), dashboard",
+           "Tính bằng BCTC của chính quý đó – BCTC công bố sau cuối quý nên KHÔNG dùng làm đầu vào dự báo"),
     "ngay_bctc": _TRACE,
     "car_nguon": ("Mô tả / truy vết", "CH2 (lọc số CAR thật: bao_cao_ngan_hang, vndirect)", ""),
     "gia_dong_cua": ("Chỉ để đối chiếu", "Giá thực tế trên bảng điện",
@@ -179,6 +223,11 @@ def build_bang4(bang1: pd.DataFrame, bang2q: pd.DataFrame, bang3q: pd.DataFrame)
               .merge(bang2q, on=KEYS, how="left")
               .merge(bang3q, on=KEYS, how="left"))
     df["loai_hinh_so_huu"] = df["ma_nh"].map(config.BANKS)
+    # Định giá cuối quý: giá THỰC TẾ (không điều chỉnh) chia EPS, BVPS tính trên số cổ phiếu cuối quý.
+    # Giá điều chỉnh đã bị hạ ở các kỳ trước đợt chia cổ tức bằng cổ phiếu nên không khớp với EPS của chính kỳ đó.
+    gia = df["gia_thuc_te_cuoi_quy"] * 1000  # nghìn đồng -> đồng
+    df["pe"] = (gia / df["eps_4_quy"]).where(df["eps_4_quy"] > 0)
+    df["pb"] = (gia / df["bvps"]).where(df["bvps"] > 0)
     order = {"Q1": 1, "Q2": 2, "Q3": 3, "Q4": 4}
     df = df.sort_values(["ma_nh", "nam", "quy"], key=lambda s: s.map(order) if s.name == "quy" else s)
     return df.reset_index(drop=True)
@@ -262,7 +311,8 @@ def write_dictionary(tables: dict[str, tuple[str, pd.DataFrame]]) -> None:
             src = ""
             if fname == "bang4_tong_hop":
                 src = "Khóa" if c in KEYS else next(
-                    (tables[t][0] for t in BANG4_SOURCES if t in tables and c in tables[t][1].columns), "")
+                    (tables[t][0] for t in BANG4_SOURCES if t in tables and c in tables[t][1].columns),
+                    "Tính trong Bảng 4")
             kind = _kind(df[c], u)
             rows.append({"file": f"{fname}.csv", "bang": table, "thu_tu": i, "cot": c, "mo_ta": m, "don_vi": u,
                          "kieu_du_lieu": kind, "vai_tro": role, "dung_cho": use, "nguon_cong_thuc": s,
@@ -298,6 +348,12 @@ def write_dictionary(tables: dict[str, tuple[str, pd.DataFrame]]) -> None:
                       f"Ghép Bảng 1 + Bảng 2b + Bảng 3b theo `ma_nh` + `quy` + `nam`: {len(grp)} cột, mỗi dòng = "
                       "1 ngân hàng × 1 quý. Ý nghĩa từng cột giống ở bảng gốc phía trên; cột `lay_tu_bang` trong "
                       "`data_dictionary.csv` cho biết cột lấy từ bảng nào.", ""]
+            rieng = grp[grp["lay_tu_bang"] == "Tính trong Bảng 4"]
+            if len(rieng):
+                lines += ["Cột chỉ có ở Bảng 4 (cần cả số tài chính lẫn giá):", "",
+                          "| Cột | Mô tả | Đơn vị | Nguồn / Công thức | Vai trò |", "|---|---|---|---|---|"]
+                lines += [f"| `{r.cot}` | {_md(r.mo_ta)} | {r.don_vi} | {_md(r.nguon_cong_thuc)} | {r.vai_tro} |"
+                          for r in rieng.itertuples()] + [""]
             continue
         lines += [f"## {table} (`{fname}`)", "",
                   "| Cột | Mô tả | Đơn vị | Nguồn / Công thức | Vai trò |", "|---|---|---|---|---|"]
@@ -313,6 +369,7 @@ CAR_THAT = ("bao_cao_ngan_hang", "vndirect")  # car_nguon của các ô là số
 RANGES = {  # khoảng hợp lý để phát hiện số liệu bất thường (không tự sửa, chỉ cảnh báo)
     "roa": (-3, 5), "roe": (-30, 45), "nim": (0.5, 8), "npl": (0, 10), "car": (7, 25),
     "ldr": (40, 130), "ty_suat_sinh_loi_quy": (-60, 120),
+    "pe": (2, 40), "pb": (0.3, 6), "tang_truong_tin_dung_yoy": (-20, 60), "tang_truong_huy_dong_yoy": (-20, 60),
 }
 
 
@@ -450,6 +507,27 @@ def validation_report(bang4: pd.DataFrame, annual: pd.DataFrame, events_detail: 
         L += ["", "- Lệch nhỏ nghĩa là số liệu gốc (LNST, tổng tài sản, vốn chủ sở hữu, thu nhập lãi thuần) lấy đúng.",
               "- Lệch đều ở mọi ngân hàng thường do khác định nghĩa (vd tài sản sinh lãi của NIM; VNDirect không công "
               "bố chi tiết), không phải lỗi dữ liệu. Chỉ lệch bất thường ở vài quý mới cần tra lại.", ""]
+
+        # 5b. EPS và tăng trưởng tín dụng: so thẳng với số VNDirect cùng khái niệm
+        L += ["## 5b. Đối chiếu EPS và tăng trưởng tín dụng với VNDirect", "",
+              "| Chỉ số | Số quý so được | Lệch trung vị | 90% số quý lệch dưới | Lệch lớn nhất | Quý lệch nhiều nhất |",
+              "|---|---|---|---|---|---|"]
+        for ten, tu, vnd, kieu in [("EPS 4 quý", "eps_tu_tinh", "eps_vnd", "%"),
+                                   ("Tăng trưởng tín dụng so cùng kỳ", "tin_dung_yoy_tu_tinh", "tin_dung_yoy_vnd", "điểm %")]:
+            if tu not in doi_chieu:
+                continue
+            d = ((doi_chieu[tu] / doi_chieu[vnd] - 1) * 100 if kieu == "%" else doi_chieu[tu] - doi_chieu[vnd]).abs()
+            if d.notna().any():
+                r = doi_chieu.loc[d.idxmax()]
+                L.append(f"| {ten} | {d.notna().sum()} | {d.median():.2f} {kieu} | {d.quantile(0.9):.2f} {kieu} | "
+                         f"{d.max():.2f} {kieu} | {r.ma_nh} {r.quy}/{r.nam} |")
+        L += ["", "- EPS nhóm tự tính dùng số cổ phiếu CUỐI quý (khớp giá cuối quý khi tính P/E); VNDirect có thể dùng "
+              "số cổ phiếu bình quân, nên lệch lớn thường rơi vào các quý ngay sau đợt chia cổ tức bằng cổ phiếu.", ""]
+        cp = bang4.sort_values(["ma_nh", "nam", "quy"]).groupby("ma_nh")["so_co_phieu"].pct_change() * 100
+        tang = bang4.loc[cp > 5, ["ma_nh", "quy", "nam"]].assign(t=cp[cp > 5])
+        L += ["Quý số cổ phiếu tăng > 5% so với quý trước (thường là chia cổ tức bằng cổ phiếu, phát hành thêm):", ""]
+        L += [f"- {r.ma_nh} {r.quy}/{r.nam}: +{r.t:.1f}%" for r in tang.itertuples()] or ["- Không có."]
+        L.append("")
 
     thin = bang4[bang4["so_phien_gd"] < 50]
     L += ["## 6. Quý có ít phiên giao dịch (< 50)", ""]

@@ -1,5 +1,5 @@
 """
-ket_qua.py – Cấu trúc CỐ ĐỊNH của 4 file bảng kết quả bàn giao cho dashboard.
+ket_qua.py – Cấu trúc CỐ ĐỊNH của 6 file bảng kết quả bàn giao cho dashboard.
 
 Hân đọc các file này bằng pd.read_csv(..., encoding="utf-8-sig").
 Mọi bảng ở dạng "dài" (long format): mỗi dòng 1 kết quả, có cột để lọc theo
@@ -57,6 +57,28 @@ CAU_TRUC = {
         "spearman_rho", "spearman_p", "spearman_p_hieu_chinh",
         "phuong_phap_hieu_chinh",   # vd 'holm'
         "xep_hang_do_manh",         # theo |spearman_rho|, 1 = mạnh nhất
+    ],
+    # ---- Câu 2 mở rộng: tăng trưởng đều -----------------------------------------
+    "tang_truong": [
+        "chi_so",            # 'tin_dung' | 'huy_dong' | 'lnst'
+        "cap_do",            # 'nam' (tăng trưởng năm, dòng Q4) | 'tom_tat' (cả giai đoạn)
+        "ma_nh", "loai_hinh_so_huu", "nam",   # nam trống ở dòng tom_tat
+        "gia_tri",           # % tăng trưởng (dòng tom_tat: trung bình các năm)
+        "do_lech_chuan", "so_nam", "so_nam_am",          # chỉ dòng tom_tat
+        "hang", "hang_deu",  # 1 = nhanh nhất / đều nhất (chỉ dòng tom_tat)
+        "danh_gia",          # 'Nhanh và đều' | 'Nhanh nhưng thất thường' | 'Chậm nhưng đều' | 'Chậm và thất thường'
+    ],
+    # ---- Câu 3 mới: P/B có tương xứng với ROE? ------------------------------------
+    "dinh_gia": [
+        "cap_do",            # 'ngan_hang_quy' | 'quy' | 'toan_bo' | 'loai_bien_dong_chung' | 'cap_ngan_hang'
+        "ma_nh", "loai_hinh_so_huu", "nam", "quy",
+        "roe_4_quy", "pb", "pe", "npl",                   # dòng ngan_hang_quy
+        "roe_trung_vi", "pb_trung_vi",                    # trung vị 8 NH trong quý
+        "o_phan_tu",         # 'ROE cao – P/B thấp' | 'ROE thấp – P/B cao' | 'ROE cao – P/B cao' | 'ROE thấp – P/B thấp'
+        "danh_gia",          # 'Rẻ so với ROE' | 'Đắt so với ROE' | 'Tương xứng'
+        "pb_theo_duong", "lech_so_voi_duong_pct",         # đường Theil–Sen của quý
+        "do_doc", "he_so_chan",                           # dòng quy
+        "so_quan_sat", "spearman_rho", "spearman_p",      # dòng quy / toan_bo / ...
     ],
 }
 

@@ -11,7 +11,7 @@ chay_tat_ca.py – Một lệnh chạy lại toàn bộ dự án Nhóm 5, từ t
 Các bước, bước nào lỗi thì dừng ngay (web giữ nguyên bản cũ, không bị trộn dữ liệu mới với kết quả cũ):
   1. Hân   Han/PTDL_3/run_pipeline.py                 -> Han/PTDL_3/data/output/
   2. Chép 6 CSV + data_dictionary.md của Hân sang Nghi/Nhóm5-PTDL/data/ và Quan/dataset_nhom5/
-  3. Nghi  chạy lần lượt các notebook 01 -> 06       -> Nghi/Nhóm5-PTDL/outputs/
+  3. Nghi  chạy lần lượt các notebook 01 -> 07       -> Nghi/Nhóm5-PTDL/outputs/
   4. Quân  Quan/dataset_nhom5/src/run_pipeline.py     -> Quan/dataset_nhom5/outputs/
   5. Web   dashboard/dong_bo_du_lieu.py               -> dashboard/ (dữ liệu, kết quả, mô hình .pkl)
 
@@ -38,9 +38,11 @@ FILE_DU_LIEU = ["bang1_tai_chinh_quy.csv", "bang2a_gia_ngay.csv", "bang2b_gia_qu
                 "bang3a_su_kien_chi_tiet.csv", "bang3b_su_kien_quy.csv", "bang4_tong_hop.csv",
                 "data_dictionary.md"]
 NOTEBOOK_NGHI = ["01_chuan_bi_du_lieu", "02_bieu_do_so_sanh", "03_cau1_sinh_loi",
-                 "04_cau2_kiem_dinh", "05_cau3_tuong_quan", "06_tong_hop"]
+                 "04_cau2_kiem_dinh", "05_cau3_tuong_quan", "07_tang_truong_dinh_gia",
+                 "06_tong_hop"]   # 06 gộp và kiểm tra mọi bảng kết quả nên chạy cuối
 NOTEBOOK_CHI_VE_HINH = {"02_bieu_do_so_sanh"}
-KET_QUA_NGHI = ["thong_ke_mo_ta.csv", "xep_hang_nam.csv", "kiem_dinh_nhom.csv", "tuong_quan.csv"]
+KET_QUA_NGHI = ["thong_ke_mo_ta.csv", "xep_hang_nam.csv", "kiem_dinh_nhom.csv", "tuong_quan.csv",
+                "tang_truong.csv", "dinh_gia.csv"]
 # Ô có các chữ này chỉ vẽ/ghép/chép hình -> lỗi thì bỏ qua
 DAU_HIEU_O_PHU = ["THU_MUC_HINH", "from PIL"]
 # Ô gọi script không còn trong repo (06_tong_hop gọi chay_lai_toan_bo.py) -> không chạy

@@ -19,6 +19,7 @@ trang = st.navigation([
     st.Page("trang/ban_tin.py", title="Bản tin", icon=":material/newspaper:", default=True),
     st.Page("trang/ngan_hang.py", title="Ngân hàng", icon=":material/account_balance:"),
     st.Page("trang/so_sanh.py", title="So sánh", icon=":material/compare_arrows:"),
+    st.Page("trang/dinh_gia.py", title="Định giá", icon=":material/sell:"),
     st.Page("trang/du_bao.py", title="Dự báo", icon=":material/trending_up:"),
     st.Page("trang/phan_nhom.py", title="Phân nhóm", icon=":material/scatter_plot:"),
     st.Page("trang/phuong_phap.py", title="Phương pháp", icon=":material/menu_book:"),
