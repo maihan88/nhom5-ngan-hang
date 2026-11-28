@@ -338,3 +338,128 @@ def ty_trong_bien_dong_chung(df, bien=BIEN_LOI_SUAT, theo="ky"):
     y = df[bien]
     trong_quy = (y - df.groupby(theo, observed=True)[bien].transform("mean")) ** 2
     return 1 - trong_quy.sum() / ((y - y.mean()) ** 2).sum()
+
+
+# ============================================================================
+# CÂU 2 MỞ RỘNG: TĂNG TRƯỞNG ĐỀU
+# ============================================================================
+# Tăng trưởng năm = số dòng Q4 (so cùng kỳ): tín dụng, huy động là số dư cuối năm so cuối năm trước;
+# LNST là tổng 4 quý của năm so năm trước. Chỉ lấy năm có đủ Q4.
+CHI_SO_TANG_TRUONG = {
+    "tin_dung": "tang_truong_tin_dung_yoy",
+    "huy_dong": "tang_truong_huy_dong_yoy",
+    "lnst": "tang_truong_lnst_4_quy",
+}
+NHAN_TANG_TRUONG = {"tin_dung": "Tín dụng", "huy_dong": "Huy động", "lnst": "Lợi nhuận sau thuế"}
+
+
+def tang_truong_nam(b4):
+    """Bảng dài: chi_so × ngân hàng × năm, gia_tri = % tăng trưởng năm (dòng Q4)."""
+    d = _str(b4)
+    q4 = d[d["quy"] == "Q4"]
+    ra = [q4[["ma_nh", "loai_hinh_so_huu", "nam"]].assign(chi_so=k, gia_tri=q4[c].values)
+          for k, c in CHI_SO_TANG_TRUONG.items()]
+    return pd.concat(ra, ignore_index=True).dropna(subset=["gia_tri"])
+
+
+def do_deu_tang_truong(tt):
+    """Tóm tắt theo ngân hàng: trung bình, độ lệch chuẩn, số năm âm; xếp hạng 'nhanh' và 'đều'.
+
+    - hang: theo trung bình (1 = tăng nhanh nhất)
+    - hang_deu: theo độ lệch chuẩn (1 = đều nhất)
+    - danh_gia: so với trung vị 8 ngân hàng của chính chỉ số đó: 'Nhanh và đều', 'Nhanh nhưng thất thường',
+      'Chậm nhưng đều', 'Chậm và thất thường'
+    """
+    g = tt.groupby(["chi_so", "ma_nh", "loai_hinh_so_huu"], observed=True)["gia_tri"]
+    tom = g.agg(gia_tri="mean", do_lech_chuan="std", so_nam="count",
+                so_nam_am=lambda s: int((s < 0).sum())).reset_index()
+    tom["hang"] = tom.groupby("chi_so")["gia_tri"].rank(ascending=False, method="min").astype(int)
+    tom["hang_deu"] = tom.groupby("chi_so")["do_lech_chuan"].rank(ascending=True, method="min").astype(int)
+    tv_tb = tom.groupby("chi_so")["gia_tri"].transform("median")
+    tv_lc = tom.groupby("chi_so")["do_lech_chuan"].transform("median")
+    nhanh, deu = tom["gia_tri"] >= tv_tb, tom["do_lech_chuan"] <= tv_lc
+    tom["danh_gia"] = np.select([nhanh & deu, nhanh & ~deu, ~nhanh & deu],
+                                ["Nhanh và đều", "Nhanh nhưng thất thường", "Chậm nhưng đều"], "Chậm và thất thường")
+    return tom
+
+
+def kendall_w_tang_truong(tt):
+    """Kendall W của thứ hạng tăng trưởng qua các năm, từng chỉ số (thứ hạng có giữ được qua các năm không)."""
+    ra = {}
+    for k, g in tt.groupby("chi_so"):
+        ra[NHAN_TANG_TRUONG.get(k, k)] = kendall_w(g[["ma_nh", "nam", "gia_tri"]])
+    return pd.DataFrame(ra).T
+
+
+def bang_tang_truong(tt, tom):
+    """Ghép bảng năm + bảng tóm tắt thành 1 bảng dài để xuất (cap_do = 'nam' | 'tom_tat')."""
+    ra = pd.concat([tt.assign(cap_do="nam"), tom.assign(cap_do="tom_tat", nam=np.nan)], ignore_index=True)
+    for c in ["nam", "so_nam", "so_nam_am", "hang", "hang_deu"]:
+        ra[c] = ra[c].astype("Int64")   # số nguyên, ô không áp dụng để trống
+    return ra
+
+
+# ============================================================================
+# CÂU 3 MỚI: P/B CÓ TƯƠNG XỨNG VỚI ROE KHÔNG?
+# ============================================================================
+def _theil_sen(x, y):
+    """Đường xu hướng Theil–Sen (trung vị các độ dốc) – bền với điểm ngoại lai khi chỉ có ~8 điểm/quý."""
+    s = stats.theilslopes(y, x)
+    return float(s.slope), float(s.intercept)
+
+
+def dinh_gia_pb_roe(b4, x="roe_4_quy", y="pb"):
+    """P/B so với ROE 4 quý, theo từng quý.
+
+    Trả về bảng dài gồm:
+      cap_do = 'ngan_hang_quy': mỗi ngân hàng–quý: ô trong 4 ô (theo trung vị ROE, P/B của chính quý đó),
+               P/B theo đường xu hướng Theil–Sen của quý và % lệch khỏi đường.
+      cap_do = 'quy': mỗi quý: độ dốc, hệ số chặn của đường, Spearman ρ giữa ROE và P/B (8 điểm).
+      cap_do = 'toan_bo' | 'loai_bien_dong_chung' | 'cap_ngan_hang': Spearman trên toàn bộ ngân hàng–quý, sau khi
+               trừ trung bình từng quý, và trên trung bình từng ngân hàng (8 quan sát).
+    """
+    d = _str(b4).dropna(subset=[x, y]).copy()
+    d["ky"] = d["nam"].astype(str) + d["quy"]
+    dong, quy = [], []
+    for _, g in d.groupby("ky", sort=True):
+        g = g.copy()
+        tv_x, tv_y = g[x].median(), g[y].median()
+        doc, chan = _theil_sen(g[x], g[y])
+        g["pb_theo_duong"] = chan + doc * g[x]
+        g["lech_so_voi_duong_pct"] = (g[y] / g["pb_theo_duong"] - 1) * 100
+        cao_x, cao_y = g[x] >= tv_x, g[y] >= tv_y
+        g["o_phan_tu"] = np.select([cao_x & ~cao_y, ~cao_x & cao_y, cao_x & cao_y],
+                                   ["ROE cao – P/B thấp", "ROE thấp – P/B cao", "ROE cao – P/B cao"],
+                                   "ROE thấp – P/B thấp")
+        g["danh_gia"] = g["o_phan_tu"].map({"ROE cao – P/B thấp": "Rẻ so với ROE",
+                                            "ROE thấp – P/B cao": "Đắt so với ROE"}).fillna("Tương xứng")
+        g["roe_trung_vi"], g["pb_trung_vi"] = tv_x, tv_y
+        dong.append(g)
+        r = stats.spearmanr(g[x], g[y])
+        quy.append({"cap_do": "quy", "nam": int(g["nam"].iloc[0]), "quy": g["quy"].iloc[0], "so_quan_sat": len(g),
+                    "do_doc": doc, "he_so_chan": chan, "spearman_rho": r.statistic, "spearman_p": r.pvalue,
+                    "roe_trung_vi": tv_x, "pb_trung_vi": tv_y})
+    nh_q = pd.concat(dong, ignore_index=True).assign(cap_do="ngan_hang_quy")
+
+    tong = []
+    for ten, xx, yy in [
+        ("toan_bo", d[x], d[y]),
+        ("loai_bien_dong_chung", d[x] - d.groupby("ky")[x].transform("mean"),
+         d[y] - d.groupby("ky")[y].transform("mean")),
+    ]:
+        r = stats.spearmanr(xx, yy)
+        tong.append({"cap_do": ten, "so_quan_sat": len(d), "spearman_rho": r.statistic, "spearman_p": r.pvalue})
+    nh = d.groupby("ma_nh")[[x, y]].mean()
+    r = stats.spearmanr(nh[x], nh[y])
+    tong.append({"cap_do": "cap_ngan_hang", "so_quan_sat": len(nh), "spearman_rho": r.statistic,
+                 "spearman_p": r.pvalue})
+    ra = pd.concat([nh_q, pd.DataFrame(quy), pd.DataFrame(tong)], ignore_index=True)
+    for c in ["nam", "so_quan_sat"]:
+        ra[c] = ra[c].astype("Int64")
+    return ra
+
+
+def pb_theo_nhom(b4, y="pb"):
+    """P/B và ROE 4 quý trung bình theo nhóm sở hữu và năm – giải thích vì sao P/B không đi theo ROE."""
+    d = _str(b4)
+    return d.groupby(["nam", "loai_hinh_so_huu"], observed=True)[[y, "roe_4_quy"]].mean().unstack().round(2)

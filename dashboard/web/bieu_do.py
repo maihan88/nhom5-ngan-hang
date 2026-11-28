@@ -131,7 +131,7 @@ def bump(xh, noi_bat, cao=400):
     return fig
 
 
-def dai_nganh(b4, ma, chi_so, ds_ky, ky_chon=None, cao=170):
+def dai_nganh(b4, ma, chi_so, ds_ky, ky_chon=None, cao=170, don_vi="%"):
     """Hình nhỏ: dải xám = khoảng 8 ngân hàng (thấp nhất–cao nhất), chấm = trung vị, đường màu = ngân hàng chọn."""
     p = b4.pivot_table(index="ky", columns="ma_nh", values=chi_so).reindex(ds_ky)
     fig = go.Figure()
@@ -139,16 +139,16 @@ def dai_nganh(b4, ma, chi_so, ds_ky, ky_chon=None, cao=170):
     fig.add_trace(go.Scatter(x=ds_ky, y=p.min(axis=1), mode="lines", line=dict(width=0), fill="tonexty",
                              fillcolor=M()["vung"], hoverinfo="skip"))
     fig.add_trace(go.Scatter(x=ds_ky, y=p.median(axis=1), mode="lines", line=dict(color=M()["nhat"], width=1, dash="dot"),
-                             hovertemplate="Trung vị: %{y:,.2f}%<extra></extra>"))
+                             hovertemplate=f"Trung vị: %{{y:,.2f}}{don_vi}<extra></extra>"))
     fig.add_trace(go.Scatter(x=ds_ky, y=p[ma], mode="lines", line=dict(color=gd.mau_nh(ma), width=2.2),
-                             hovertemplate=f"<b>{ma}</b> %{{x}}: %{{y:,.2f}}%<extra></extra>"))
+                             hovertemplate=f"<b>{ma}</b> %{{x}}: %{{y:,.2f}}{don_vi}<extra></extra>"))
     k = ky_chon or ds_ky[-1]
     fig.add_trace(go.Scatter(x=[k], y=[p.loc[k, ma]], mode="markers", hoverinfo="skip",
                              marker=dict(size=7, color=gd.mau_nh(ma), line=dict(color=M()["mat"], width=1.5))))
     nen(fig, cao, hover="closest")
     q1 = [x for x in ds_ky if x.endswith("Q1")]
     fig.update_xaxes(tickvals=q1, ticktext=[x[:4] for x in q1], tickfont=dict(size=11))
-    fig.update_yaxes(ticksuffix="%", tickfont=dict(size=11), nticks=4)
+    fig.update_yaxes(ticksuffix="%" if don_vi == "%" else "", tickfont=dict(size=11), nticks=4)
     return fig
 
 
@@ -245,13 +245,13 @@ def dong_gop(dg, cao=300):
     d = dg[(dg["dong_gop"].abs() > 1e-9) | dg["bien"].isin(["roa", "roe", "nim", "npl", "car", "ldr"])].sort_values("dong_gop")
     fig = go.Figure(go.Bar(
         x=d["dong_gop"], y=d["ten"], orientation="h",
-        marker_color=np.where(d["dong_gop"] > 0, M()["muc"], M()["nen_xam"]),
+        marker_color=np.where(d["dong_gop"] > 0, M()["tang"], M()["giam"]),   # cùng nghĩa tăng/giảm giá như cả web
         customdata=d["gia_tri"], hovertemplate="%{y} = %{customdata:,.2f} · tác động %{x:+,.2f}<extra></extra>"))
     fig.add_vline(x=0, line=dict(color=M()["muc2"], width=1))
     lim = max(0.3, d["dong_gop"].abs().max() * 1.15)
-    fig.add_annotation(x=-lim, y=1.0, yref="paper", yanchor="bottom", xanchor="left", text="← kéo về “không tăng”",
+    fig.add_annotation(x=-lim, y=1.0, yref="paper", yanchor="bottom", xanchor="left", text="← về “không tăng”",
                        showarrow=False, font=dict(size=11, color=M()["nhat"]))
-    fig.add_annotation(x=lim, y=1.0, yref="paper", yanchor="bottom", xanchor="right", text="kéo về “tăng” →",
+    fig.add_annotation(x=lim, y=1.0, yref="paper", yanchor="bottom", xanchor="right", text="về “tăng” →",
                        showarrow=False, font=dict(size=11, color=M()["nhat"]))
     nen(fig, cao, hover="closest", tren=28)
     fig.update_xaxes(range=[-lim, lim], showgrid=True, gridcolor=M()["luoi"], showline=False, ticks="")
@@ -287,13 +287,16 @@ def lich_su_tin_hieu(ls, ma, nam_test, nhan, cao=280):
 def so_sanh_mo_hinh(dg, cao=230):
     """Tỷ lệ đoán đúng của từng phiên bản; vạch dọc 50% = đoán bừa."""
     d = dg.iloc[::-1]
+    # Tên dài xuống dòng ở dấu "+" để khung hẹp (2 cột) không cắt chữ
+    ten = [t.replace(" + ", " +<br>") if len(t) > 18 else t for t in d["ten"]]
     fig = go.Figure()
     fig.add_vline(x=50, line=dict(color=M()["muc2"], width=1, dash="dot"))
-    fig.add_trace(go.Bar(x=d["Accuracy"] * 100, y=d["ten"], orientation="h", marker_color=M()["nhan"],
-                         text=[so(v * 100, 1) for v in d["Accuracy"]], textposition="outside", cliponaxis=False,
+    fig.add_trace(go.Bar(x=d["Accuracy"] * 100, y=ten, orientation="h", marker_color=M()["nhan"],
+                         text=[so(v * 100, 0) for v in d["Accuracy"]], textposition="outside", cliponaxis=False,
                          hovertemplate="%{y}: đúng %{x:,.1f}%<extra></extra>"))
-    nen(fig, cao, hover="closest")
-    fig.update_xaxes(range=[0, 80], ticksuffix="%", showgrid=True, gridcolor=M()["luoi"], showline=False, ticks="")
+    nen(fig, cao, hover="closest", phai=36)
+    fig.update_xaxes(range=[0, 80], dtick=50, ticksuffix="%", tickangle=0, showgrid=True, gridcolor=M()["luoi"],
+                     showline=False, ticks="")
     fig.update_yaxes(showgrid=False)
     return fig
 
@@ -372,4 +375,167 @@ def duong_nho(x, y, ten_y, cao=200, mau=None):
     fig.update_xaxes(dtick=1)
     fig.add_annotation(x=0, y=1.0, xref="paper", yref="paper", yanchor="bottom", xanchor="left", text=ten_y,
                        showarrow=False, font=dict(size=11.5, color=M()["muc2"]))
+    return fig
+
+
+# ============================================================================
+# Định giá, tăng trưởng
+# ============================================================================
+def _bon_o(fig, x_tv, y_tv, nhan):
+    """Vạch trung vị chia 4 ô + nhãn ở 4 góc. nhan = (trên-trái, trên-phải, dưới-trái, dưới-phải)."""
+    fig.add_vline(x=x_tv, line=dict(color=M()["ke2"], width=1, dash="dot"))
+    fig.add_hline(y=y_tv, line=dict(color=M()["ke2"], width=1, dash="dot"))
+    for (xa, ya, xan, yan), chu in zip([(0, 1, "left", "top"), (1, 1, "right", "top"),
+                                        (0, 0, "left", "bottom"), (1, 0, "right", "bottom")], nhan):
+        if chu:
+            fig.add_annotation(x=xa, y=ya, xref="paper", yref="paper", xanchor=xan, yanchor=yan, text=chu,
+                               showarrow=False, font=dict(size=11.5, color=M()["nhat"]))
+
+
+def _vi_tri_nhan(x, y):
+    """Nhãn trên chấm; chấm nào sát chấm khác (đã đặt nhãn trên) thì đưa nhãn xuống dưới để khỏi đè nhau."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    kx, ky = (np.nanmax(x) - np.nanmin(x)) or 1, (np.nanmax(y) - np.nanmin(y)) or 1
+    vt, da_dat = [], []
+    for i in np.argsort(-y):
+        sat = any(abs(x[i] - x[j]) < kx * 0.07 and abs(y[i] - y[j]) < ky * 0.09 for j in da_dat)
+        vt.append((i, "bottom center" if sat else "top center"))
+        if not sat:
+            da_dat.append(i)
+    return [p for _, p in sorted(vt)]
+
+
+def pb_roe(d, tat_ca, lich_su=None, cao=460):
+    """P/B (dọc) theo ROE 4 quý (ngang) của 8 ngân hàng trong một quý, chia 4 ô theo trung vị của quý.
+    Nền: mọi ngân hàng–quý khác (chấm xám) và đường xu hướng chung Theil–Sen tính trên toàn bộ – với 8 điểm/quý,
+    độ dốc từng quý đổi dấu liên tục nên không vẽ. d: các dòng cap_do='ngan_hang_quy' của 1 quý; tat_ca: mọi quý;
+    lich_su: các quý của 1 ngân hàng để vẽ đường đi."""
+    from scipy import stats
+    fig = go.Figure()
+    nen_xam = tat_ca.drop(d.index, errors="ignore")
+    fig.add_trace(go.Scatter(x=nen_xam["roe_4_quy"], y=nen_xam["pb"], mode="markers", hoverinfo="skip",
+                             marker=dict(size=6, color=M()["nen_xam"], opacity=0.45)))
+    s = stats.theilslopes(tat_ca["pb"], tat_ca["roe_4_quy"])
+    xx = np.linspace(tat_ca["roe_4_quy"].min(), tat_ca["roe_4_quy"].max(), 2)
+    fig.add_trace(go.Scatter(x=xx, y=s.intercept + s.slope * xx, mode="lines", hoverinfo="skip",
+                             line=dict(color=M()["nhat"], width=1.4, dash="dash")))
+    if lich_su is not None and len(lich_su) > 1:
+        ma = lich_su["ma_nh"].iloc[0]
+        s = lich_su.sort_values(["nam", "quy"])
+        fig.add_trace(go.Scatter(x=s["roe_4_quy"], y=s["pb"], mode="lines+markers", hoverinfo="text",
+                                 text=[f"{ma} Q{q[-1]}/{n}: ROE {so(r)} · P/B {so(p, 2, '')}"
+                                       for n, q, r, p in zip(s["nam"], s["quy"], s["roe_4_quy"], s["pb"])],
+                                 line=dict(color=gd.mau_nh(ma), width=1.2), opacity=0.55,
+                                 marker=dict(size=5, color=gd.mau_nh(ma))))
+    fig.add_trace(go.Scatter(
+        x=d["roe_4_quy"], y=d["pb"], mode="markers+text", text=d["ma_nh"],
+        textposition=_vi_tri_nhan(d["roe_4_quy"], d["pb"]), textfont=dict(size=12.5, color=M()["muc"]),
+        marker=dict(size=15, color=[gd.mau_nh(m) for m in d["ma_nh"]], line=dict(color=M()["mat"], width=2)),
+        customdata=np.c_[d["ma_nh"].map(cf.TEN_DAY_DU), d["pe"], d["danh_gia"]],
+        hovertemplate="<b>%{customdata[0]}</b><br>ROE 4 quý %{x:,.2f}% · P/B %{y:,.2f} · P/E %{customdata[1]:,.1f}"
+                      "<br>%{customdata[2]}<extra></extra>"))
+    _bon_o(fig, d["roe_trung_vi"].iloc[0], d["pb_trung_vi"].iloc[0],
+           ("Đắt so với ROE", "ROE cao · P/B cao", "ROE thấp · P/B thấp", "Rẻ so với ROE"))
+    nen(fig, cao, hover="closest")
+    _truc(fig, tat_ca["roe_4_quy"], tat_ca["pb"], "ROE 4 quý gần nhất (%)", "P/B (lần)")
+    fig.update_xaxes(ticksuffix="%", showgrid=True, gridcolor=M()["luoi"])
+    fig.update_yaxes(tickformat=",.1f")
+    return fig
+
+
+def _truc(fig, x, y, ten_x, ten_y):
+    """Chừa lề quanh các chấm (trên rộng hơn để đặt nhãn 4 góc) và ghi tên trục."""
+    kx, ky = (x.max() - x.min()) or 1, (y.max() - y.min()) or 1
+    fig.update_xaxes(range=[x.min() - kx * 0.08, x.max() + kx * 0.08],
+                     title=dict(text=ten_x, font=dict(size=11.5, color=M()["muc2"])))
+    fig.update_yaxes(range=[y.min() - ky * 0.16, y.max() + ky * 0.24],
+                     title=dict(text=ten_y, font=dict(size=11.5, color=M()["muc2"])))
+
+
+def tang_truong_deu(tom, noi_bat=(), cao=400):
+    """Mỗi ngân hàng một chấm: ngang = độ lệch chuẩn tăng trưởng năm (trái = đều), dọc = trung bình (trên = nhanh).
+    tom: các dòng cap_do='tom_tat' của 1 chỉ số (outputs/tang_truong.csv)."""
+    fig = go.Figure(go.Scatter(
+        x=tom["do_lech_chuan"], y=tom["gia_tri"], mode="markers+text", text=tom["ma_nh"],
+        textposition=_vi_tri_nhan(tom["do_lech_chuan"], tom["gia_tri"]),
+        textfont=dict(size=12.5, color=M()["muc"]),
+        marker=dict(size=[16 if m in noi_bat else 12 for m in tom["ma_nh"]],
+                    color=[gd.mau_nh(m) if (m in noi_bat or not noi_bat) else M()["nen_xam"] for m in tom["ma_nh"]],
+                    line=dict(color=M()["mat"], width=2)),
+        customdata=np.c_[tom["ma_nh"].map(cf.TEN_DAY_DU), tom["danh_gia"], tom["so_nam_am"]],
+        hovertemplate="<b>%{customdata[0]}</b><br>Bình quân %{y:,.1f}%/năm · độ lệch %{x:,.1f} điểm"
+                      "<br>%{customdata[1]} · %{customdata[2]} năm giảm<extra></extra>"))
+    _bon_o(fig, tom["do_lech_chuan"].median(), tom["gia_tri"].median(),
+           ("Nhanh và đều", "Nhanh nhưng thất thường", "Chậm nhưng đều", "Chậm và thất thường"))
+    nen(fig, cao, hover="closest")
+    _truc(fig, tom["do_lech_chuan"], tom["gia_tri"], "Độ lệch chuẩn giữa các năm (điểm %) – càng trái càng đều",
+          "Tăng trưởng bình quân (%/năm)")
+    fig.update_xaxes(showgrid=True, gridcolor=M()["luoi"])
+    fig.update_yaxes(ticksuffix="%")
+    return fig
+
+
+def pb_roe_chay(nhq, ds_ky, cao=520):
+    """P/B–ROE chạy qua các quý (Plotly frames): mỗi ngân hàng giữ id nên chấm trượt mượt sang vị trí quý sau.
+    Trục cố định theo toàn bộ dữ liệu để so được giữa các quý; vạch trung vị và nhãn 4 góc đổi theo từng quý."""
+    from scipy import stats
+    s = stats.theilslopes(nhq["pb"], nhq["roe_4_quy"])
+    xx = np.linspace(nhq["roe_4_quy"].min(), nhq["roe_4_quy"].max(), 2)
+
+    def diem(k):
+        d = nhq[nhq["ky"] == k].set_index("ma_nh").reindex(cf.DS_NGAN_HANG).reset_index()
+        return go.Scatter(
+            x=d["roe_4_quy"], y=d["pb"], ids=d["ma_nh"], mode="markers+text", text=d["ma_nh"],
+            textposition=_vi_tri_nhan(d["roe_4_quy"].fillna(0), d["pb"].fillna(0)),
+            textfont=dict(size=12.5, color=M()["muc"]),
+            marker=dict(size=16, color=[gd.mau_nh(m) for m in d["ma_nh"]], line=dict(color=M()["mat"], width=2)),
+            customdata=np.c_[d["ma_nh"].map(cf.TEN_DAY_DU), d["pe"], d["danh_gia"]],
+            hovertemplate="<b>%{customdata[0]}</b><br>ROE 4 quý %{x:,.2f}% · P/B %{y:,.2f} · P/E %{customdata[1]:,.1f}"
+                          "<br>%{customdata[2]}<extra></extra>")
+
+    def khung(k):
+        d = nhq[nhq["ky"] == k]
+        tv_x, tv_y = d["roe_trung_vi"].iloc[0], d["pb_trung_vi"].iloc[0]
+        vach = [dict(type="line", xref="x", yref="paper", x0=tv_x, x1=tv_x, y0=0, y1=1,
+                     line=dict(color=M()["ke2"], width=1, dash="dot")),
+                dict(type="line", xref="paper", yref="y", x0=0, x1=1, y0=tv_y, y1=tv_y,
+                     line=dict(color=M()["ke2"], width=1, dash="dot"))]
+        chu = [dict(x=xa, y=ya, xref="paper", yref="paper", xanchor=xan, yanchor=yan, text=t, showarrow=False,
+                    font=dict(size=11.5, color=M()["nhat"]))
+               for (xa, ya, xan, yan), t in zip([(0, 1, "left", "top"), (1, 1, "right", "top"), (0, 0, "left", "bottom"),
+                                                 (1, 0, "right", "bottom")],
+                                                ["Đắt so với ROE", "ROE cao · P/B cao", "ROE thấp · P/B thấp", "Rẻ so với ROE"])]
+        # Tên quý in mờ, cỡ lớn giữa nền – người xem biết đang ở quý nào khi hình đang chạy
+        chu.append(dict(x=0.5, y=0.5, xref="paper", yref="paper", text=f"Q{k[-1]}/{k[:4]}", showarrow=False,
+                        font=dict(size=64, color=M()["luoi"], family=CHU), opacity=0.9))
+        return dict(shapes=vach, annotations=chu)
+
+    fig = go.Figure(
+        data=[go.Scatter(x=xx, y=s.intercept + s.slope * xx, mode="lines", hoverinfo="skip",
+                         line=dict(color=M()["nhat"], width=1.4, dash="dash")), diem(ds_ky[0])],
+        frames=[go.Frame(data=[diem(k)], traces=[1], name=k, layout=khung(k)) for k in ds_ky])
+    nen(fig, cao, hover="closest")
+    fig.update_layout(**khung(ds_ky[0]))
+    _truc(fig, nhq["roe_4_quy"], nhq["pb"], "ROE 4 quý gần nhất (%)", "P/B (lần)")
+    fig.update_xaxes(ticksuffix="%", showgrid=True, gridcolor=M()["luoi"])
+    fig.update_yaxes(tickformat=",.1f")
+    chay = dict(frame=dict(duration=650, redraw=True), transition=dict(duration=450, easing="cubic-in-out"),
+                fromcurrent=True, mode="immediate")
+    nut = dict(bgcolor=M()["mat2"], bordercolor=M()["ke"], font=dict(color=M()["muc"], size=12))
+    fig.update_layout(
+        margin=dict(l=4, r=12, t=10, b=104),
+        updatemenus=[dict(type="buttons", direction="left", x=0, y=-0.21, xanchor="left", yanchor="top", showactive=False,
+                          pad=dict(t=0, r=8), **nut,
+                          buttons=[dict(label="▶ Chạy", method="animate", args=[None, chay]),
+                                   dict(label="❚❚ Dừng", method="animate",
+                                        args=[[None], dict(frame=dict(duration=0, redraw=False), mode="immediate")])])],
+        # Nhãn vạch bị Plotly ẩn bớt khi dày -> giấu hẳn, dùng dòng "Đang xem" phía trên thanh trượt
+        sliders=[dict(active=0, x=0.18, len=0.82, y=-0.13, yanchor="top", pad=dict(t=0),
+                      currentvalue=dict(visible=True, prefix="Đang xem: ", xanchor="left",
+                                        font=dict(size=12, color=M()["muc2"])),
+                      font=dict(size=1, color="rgba(0,0,0,0)"), ticklen=3,
+                      bgcolor=M()["mat2"], bordercolor=M()["ke"], activebgcolor=M()["nhan"], tickcolor=M()["ke2"],
+                      steps=[dict(method="animate", label=f"Q{k[-1]}/{k[:4]}",
+                                  args=[[k], dict(frame=dict(duration=0, redraw=True), mode="immediate",
+                                                  transition=dict(duration=0))]) for k in ds_ky])])
     return fig

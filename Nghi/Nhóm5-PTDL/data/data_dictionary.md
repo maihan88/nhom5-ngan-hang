@@ -39,6 +39,18 @@ Bản đầy đủ (mọi cột của mọi file, kèm vai trò, dùng cho câu 
 | `thu_nhap_lai_thuan` | Thu nhập lãi thuần trong quý | tỷ đồng | KQKD mã 421900 | Thành phần tính toán |
 | `tien_gui_khach_hang` | Tiền gửi của khách hàng | tỷ đồng | BCĐKT mã 413300 | Thành phần tính toán |
 | `tai_san_sinh_lai` | Tài sản sinh lãi cuối quý | tỷ đồng | Tiền gửi NHNN + Tiền gửi & cho vay TCTD + CK kinh doanh + Cho vay KH + CK đầu tư + Mua nợ | Thành phần tính toán |
+| `tang_truong_tin_dung_yoy` | Tăng trưởng dư nợ cho vay so cùng kỳ năm trước | % | tong_du_no / tong_du_no cùng quý năm trước − 1, × 100 | Biến phân tích |
+| `tang_truong_tin_dung_ytd` | Tăng trưởng dư nợ cho vay từ đầu năm | % | tong_du_no / tong_du_no cuối năm trước − 1, × 100 (cách NHNN công bố tăng trưởng tín dụng) | Biến phân tích |
+| `tang_truong_huy_dong_yoy` | Tăng trưởng tiền gửi khách hàng so cùng kỳ năm trước | % | tien_gui_khach_hang / cùng quý năm trước − 1, × 100 | Biến phân tích |
+| `tang_truong_huy_dong_ytd` | Tăng trưởng tiền gửi khách hàng từ đầu năm | % | tien_gui_khach_hang / cuối năm trước − 1, × 100 | Biến phân tích |
+| `tang_truong_lnst_4_quy` | Tăng trưởng LNST 4 quý gần nhất so cùng kỳ | % | Tổng LNST 4 quý đến quý này / tổng 4 quý đến cùng quý năm trước − 1, × 100; trống nếu gốc ≤ 0 | Biến phân tích |
+| `tang_truong_lnst_luy_ke` | Tăng trưởng LNST lũy kế từ đầu năm so cùng kỳ | % | LNST cộng dồn từ Q1 đến quý này / cùng kỳ năm trước − 1, × 100 (cách ngân hàng báo cáo); trống nếu gốc ≤ 0 | Biến phân tích |
+| `lnst_cong_ty_me` | LNST của cổ đông công ty mẹ trong quý | tỷ đồng | KQKD mã 23000 – tử số của EPS | Thành phần tính toán |
+| `von_chu_so_huu_cong_ty_me` | Vốn chủ sở hữu của cổ đông công ty mẹ cuối quý | tỷ đồng | von_chu_so_huu − lợi ích cổ đông không kiểm soát (BCĐKT mã 14240) – tử số của BVPS | Thành phần tính toán |
+| `so_co_phieu` | Số cổ phiếu cuối quý | triệu cổ phiếu | Vốn góp (BCĐKT mã 14110) / mệnh giá 10.000 đ | Thành phần tính toán |
+| `eps_4_quy` | Lãi cơ bản trên cổ phiếu, 4 quý gần nhất | đồng | Tổng lnst_cong_ty_me 4 quý / so_co_phieu cuối quý (số cổ phiếu cuối quý để khớp giá cuối quý) | Biến định giá |
+| `bvps` | Giá trị sổ sách trên cổ phiếu cuối quý | đồng | von_chu_so_huu_cong_ty_me / so_co_phieu | Biến định giá |
+| `roe_4_quy` | ROE 4 quý gần nhất | % | Tổng LNST 4 quý / bình quân VCSH 5 thời điểm cuối quý × 100 – cùng công thức `roe` nhưng cộng 4 quý thay vì nhân 4 | Biến phân tích |
 
 ## Bảng 2a – Giá ngày (`bang2a_gia_ngay.csv`)
 
@@ -64,6 +76,7 @@ Bản đầy đủ (mọi cột của mọi file, kèm vai trò, dùng cho câu 
 | `so_phien_gd` | Số phiên giao dịch trong quý | phiên |  | Mô tả / truy vết |
 | `gia_dau_quy` | Giá đầu quý (điều chỉnh) | nghìn đồng | Giá đóng cửa điều chỉnh phiên cuối của quý trước | Thành phần tính toán |
 | `gia_cuoi_quy` | Giá cuối quý (điều chỉnh) | nghìn đồng | Giá đóng cửa điều chỉnh phiên cuối của quý | Thành phần tính toán |
+| `gia_thuc_te_cuoi_quy` | Giá cuối quý (thực tế, chưa điều chỉnh) | nghìn đồng | Giá đóng cửa trên bảng điện phiên cuối của quý – dùng tính P/E, P/B | Thành phần tính toán |
 | `ty_suat_sinh_loi_quy` | Tỷ suất sinh lời cổ phiếu trong quý | % | (gia_cuoi_quy / gia_dau_quy − 1) × 100 | Biến phân tích chính |
 | `bien_dong_gia_max_min` | Biên độ dao động giá trong quý | % | (giá cao nhất − giá thấp nhất) / giá thấp nhất × 100, giá điều chỉnh | Biến mô tả |
 | `ty_suat_sinh_loi_quy_sau` | Tỷ suất sinh lời kỳ tiếp theo, tính từ MỐC DỰ BÁO | % | Mốc dự báo của quý t = ngày cuối quý t + 45 ngày (khi BCTC quý t đã công bố). Lợi suất = giá tại mốc của quý t+1 / giá tại mốc của quý t − 1, × 100; giá tại mốc = giá đóng cửa điều chỉnh của phiên cuối cùng trước hoặc đúng ngày mốc. KHÁC `ty_suat_sinh_loi_quy` của quý sau (tính theo quý lịch). Giá dùng tính nhãn có đủ trong `bang2a_gia_ngay` (đến 2026-11-14). **Không dùng làm biến đầu vào** | Nguồn của nhãn |
@@ -107,4 +120,11 @@ Bản đầy đủ (mọi cột của mọi file, kèm vai trò, dùng cho câu 
 
 ## Bảng 4 – Tổng hợp (bàn giao) (`bang4_tong_hop.csv`)
 
-Ghép Bảng 1 + Bảng 2b + Bảng 3b theo `ma_nh` + `quy` + `nam`: 40 cột, mỗi dòng = 1 ngân hàng × 1 quý. Ý nghĩa từng cột giống ở bảng gốc phía trên; cột `lay_tu_bang` trong `data_dictionary.csv` cho biết cột lấy từ bảng nào.
+Ghép Bảng 1 + Bảng 2b + Bảng 3b theo `ma_nh` + `quy` + `nam`: 55 cột, mỗi dòng = 1 ngân hàng × 1 quý. Ý nghĩa từng cột giống ở bảng gốc phía trên; cột `lay_tu_bang` trong `data_dictionary.csv` cho biết cột lấy từ bảng nào.
+
+Cột chỉ có ở Bảng 4 (cần cả số tài chính lẫn giá):
+
+| Cột | Mô tả | Đơn vị | Nguồn / Công thức | Vai trò |
+|---|---|---|---|---|
+| `pe` | P/E cuối quý (chỉ có ở Bảng 4) | lần | gia_thuc_te_cuoi_quy × 1000 / eps_4_quy; trống nếu EPS ≤ 0 | Biến định giá |
+| `pb` | P/B cuối quý (chỉ có ở Bảng 4) | lần | gia_thuc_te_cuoi_quy × 1000 / bvps | Biến định giá |

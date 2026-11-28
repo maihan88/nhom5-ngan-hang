@@ -30,6 +30,10 @@ with gd.the("ban-do"):
                 "càng giống")
     noi_bat = st.pills("Vẽ đường đi của", ["Không"] + cf.DS_NGAN_HANG, default="Không", key="pn_nb") or "Không"
     bd.ve(bd.ban_do(pn, None if noi_bat == "Không" else noi_bat, cao=500), key="pn_bd")
+    dem = d.groupby(["ma_nh", "nhom"]).size().unstack(fill_value=0).reindex(cf.DS_NGAN_HANG)
+    dem.columns = [f"Số quý ở nhóm {c}" for c in dem.columns]
+    dem["Nhóm chính"] = d.groupby("ma_nh")["nhom"].agg(lambda s: s.mode().iloc[0]).reindex(cf.DS_NGAN_HANG)
+    gd.bang_so(dem.rename_axis("Ngân hàng"), "Xem bảng số: mỗi ngân hàng thuộc nhóm nào", an_chi_so=False)
     tt = pn["tai_trong"]
     truc = {pc: ", ".join(mh.TEN_BIEN[b] for b in tt[pc].abs().nlargest(3).index) for pc in ["PC1", "PC2"]}
     gd.nguon(f"Trục ngang chủ yếu phản ánh {truc['PC1']}; trục dọc phản ánh {truc['PC2']}. Bản đồ hai chiều giữ được "
@@ -57,6 +61,8 @@ with gd.the("lech"):
                 f"Nhóm {nho['nhom']} lệch nhiều nhất ở {mh.TEN_DE_HIEU[lech.index[0]]} và {mh.TEN_DE_HIEU[lech.index[1]]}",
                 "0 = mức trung bình chung; thanh càng dài, nhóm càng khác biệt")
     bd.ve(bd.lech_nhom(z), key="pn_lech")
+    gd.bang_so(z.rename(columns=mh.TEN_BIEN).rename_axis("Nhóm"), "Xem bảng số: lệch so với trung bình chung "
+               "(đơn vị độ lệch chuẩn)", an_chi_so=False, dinh_dang={mh.TEN_BIEN[c]: "%+.2f" for c in z.columns})
 
 # ---- Theo thời gian --------------------------------------------------------------------------------------------
 o = d.sort_values(["ma_nh", "ky_so"])
@@ -68,10 +74,16 @@ with gd.the("luoi"):
                 + (" – nhóm phản ánh đặc điểm bền vững của mỗi ngân hàng" if so_doi <= 3 else ""),
                 "Mỗi ô là một quý của một ngân hàng, tô theo nhóm")
     bd.ve(bd.luoi_nhom(d, ds_ky), key="pn_luoi")
+    luoi = d.pivot(index="ky", columns="ma_nh", values="nhom").reindex(index=ds_ky, columns=cf.DS_NGAN_HANG)
+    luoi.index = [f"Q{k[-1]}/{k[:4]}" for k in luoi.index]
+    gd.bang_so(luoi.iloc[::-1].rename_axis("Quý"), "Xem bảng số: nhóm của từng ngân hàng mỗi quý", an_chi_so=False, cao=320)
     with st.expander(f"Vì sao chia {pn['k']} nhóm"):
         ck = ds["chon_k_quan"] if ds["chon_k_quan"] is not None else pn["chon_k"].rename(columns={"Nhóm nhỏ nhất": "smallest_cluster"})
         st.markdown(f"Thử chia từ 2 đến 6 nhóm và giữ cách chia có ranh giới giữa các nhóm rõ nhất: **{pn['k']} nhóm**. "
                     "Chia 5–6 nhóm sinh ra những nhóm chỉ vài quan sát, quá nhỏ để có ý nghĩa.")
         bd.ve(bd.duong_nho(ck["K"], ck["Silhouette"], "Độ rõ ranh giới giữa các nhóm (cao là rõ) theo số nhóm"), key="pn_sil")
+        st.dataframe(ck[["K", "Silhouette"]].rename(columns={"K": "Số nhóm", "Silhouette": "Độ rõ ranh giới"}),
+                     hide_index=True, width="stretch",
+                     column_config={"Độ rõ ranh giới": st.column_config.NumberColumn(format="%.3f")})
 
 gd.chan_trang()

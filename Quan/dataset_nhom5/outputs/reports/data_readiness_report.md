@@ -6,12 +6,12 @@
 
 | file | rows | columns | banks | years | quarters | exact_duplicates |
 |---|---|---|---|---|---|---|
-| bang1_tai_chinh_quy.csv | 184 | 19 | 8 | 2021,2022,2023,2024,2025,2026 | Q1,Q2,Q3,Q4 | 0 |
+| bang1_tai_chinh_quy.csv | 184 | 31 | 8 | 2021,2022,2023,2024,2025,2026 | Q1,Q2,Q3,Q4 | 0 |
 | bang2a_gia_ngay.csv | 11867 | 7 | 8 |  |  | 0 |
-| bang2b_gia_quy.csv | 184 | 12 | 8 | 2021,2022,2023,2024,2025,2026 | Q1,Q2,Q3,Q4 | 0 |
+| bang2b_gia_quy.csv | 184 | 13 | 8 | 2021,2022,2023,2024,2025,2026 | Q1,Q2,Q3,Q4 | 0 |
 | bang3a_su_kien_chi_tiet.csv | 155 | 11 | 8 | 2021,2022,2023,2024,2025,2026 | Q1,Q2,Q3,Q4 | 0 |
 | bang3b_su_kien_quy.csv | 184 | 15 | 8 | 2021,2022,2023,2024,2025,2026 | Q1,Q2,Q3,Q4 | 0 |
-| bang4_tong_hop.csv | 184 | 40 | 8 | 2021,2022,2023,2024,2025,2026 | Q1,Q2,Q3,Q4 | 0 |
+| bang4_tong_hop.csv | 184 | 55 | 8 | 2021,2022,2023,2024,2025,2026 | Q1,Q2,Q3,Q4 | 0 |
 
 Ngân hàng: ACB, BID, CTG, MBB, STB, TCB, VCB, VPB; Q1/2021–Q3/2026 (các quý sau 2025 chỉ dùng để dự báo). Mỗi mẫu là ngân hàng × quý.
 

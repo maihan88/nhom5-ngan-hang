@@ -38,9 +38,11 @@ def _doc(van_tay):
     nam["ma_nh"] = nam["ma_nh"].astype(str)
     ds["chi_so_nam"] = nam
     ds["xep_hang"] = {c: tk.xep_hang(nam, c) for c in ["roe_nam", "roa_nam"]}
-    for f in ["thong_ke_mo_ta", "kiem_dinh_nhom", "tuong_quan"]:
+    for f in ["thong_ke_mo_ta", "kiem_dinh_nhom", "tuong_quan", "tang_truong", "dinh_gia"]:
         p = THU_MUC_KQ / f"{f}.csv"
         ds[f] = pd.read_csv(p, encoding="utf-8-sig") if p.exists() else None
+        if ds[f] is not None and "ma_nh" in ds[f]:
+            ds[f]["ma_nh"] = ds[f]["ma_nh"].astype("string")
     p = cf.THU_MUC_DATA / "data_dictionary.csv"
     ds["tu_dien"] = pd.read_csv(p, encoding="utf-8-sig") if p.exists() else None
     p = THU_MUC_KQ / "ml" / "k_selection.csv"
@@ -50,7 +52,8 @@ def _doc(van_tay):
 
 def tat_ca():
     """dict các bảng: tai_chinh_quy, gia_ngay, gia_quy, su_kien_chi_tiet, su_kien_quy, tong_hop, chi_so_nam,
-    xep_hang {roe_nam, roa_nam}, thong_ke_mo_ta, kiem_dinh_nhom, tuong_quan, tu_dien, chon_k_quan."""
+    xep_hang {roe_nam, roa_nam}, thong_ke_mo_ta, kiem_dinh_nhom, tuong_quan, tang_truong, dinh_gia, tu_dien,
+    chon_k_quan."""
     return _doc(_van_tay(cf.THU_MUC_DATA, THU_MUC_KQ, THU_MUC_KQ / "ml"))
 
 

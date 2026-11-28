@@ -53,10 +53,11 @@ END_PERIOD = _ky_cuoi()
 END_YEAR, END_QUARTER = END_PERIOD.year, END_PERIOD.quarter
 END_DATE = END_PERIOD.end_time.date()
 
-# Lấy thêm 1 quý trước giai đoạn để tính bình quân (ROA/ROE/NIM) cho Q1/2021,
-# và giá đến mốc dự báo của quý sau kỳ cuối để tính nhãn cho kỳ cuối (chưa tới mốc đó thì lấy đến
+# Lấy BCTC từ Q1/2019: 1 quý trước giai đoạn để tính bình quân (ROA/ROE/NIM) cho Q1/2021, và 8 quý trước
+# để tính tăng trưởng so cùng kỳ của số 4 quý cộng dồn (LNST 4 quý của Q1/2021 so với Q1/2020 cần từ Q2/2019).
+# Giá: lấy đến mốc dự báo của quý sau kỳ cuối để tính nhãn cho kỳ cuối (chưa tới mốc đó thì lấy đến
 # hôm nay; nhãn của kỳ cuối khi ấy để trống – xem prices.price_on_or_before).
-FIN_FROM = "2020-12-31"
+FIN_FROM = "2019-03-31"
 FIN_TO = END_DATE.isoformat()
 PRICE_FROM = "2020-12-01"
 PRICE_TO = min((END_PERIOD + 1).end_time.date() + timedelta(days=LABEL_LAG_DAYS), date.today()).isoformat()
@@ -71,6 +72,8 @@ EVENT_TO = END_DATE.isoformat()
 # cuối, để khi có quý mới thì tải lại thay vì đọc cache cũ. Bộ cache gốc tải với kỳ cuối Q4/2025 giữ
 # khóa cũ (không hậu tố) để `PTDL_DEN_QUY=2025Q4 python run_pipeline.py --offline` vẫn chạy được.
 CACHE_TAG = "" if END_DATE == date(2025, 12, 31) else f"_den{FIN_TO}"
+# BCTC và chỉ số VNDirect: khóa cache ghi thêm ngày bắt đầu (bản cũ lấy từ 2020-12-31 giữ khóa cũ)
+FIN_TAG = CACHE_TAG + ("" if FIN_FROM == "2020-12-31" else f"_tu{FIN_FROM}")
 
 # ---------------------------------------------------------------------------
 # Thư mục
@@ -113,10 +116,14 @@ BS_ITEMS = {  # Bảng cân đối kế toán (số dư cuối quý)
     411500: "chung_khoan_kinh_doanh",
     412300: "chung_khoan_dau_tu",
     700491: "mua_no",
+    # Định giá (EPS, BVPS): vốn góp -> số cổ phiếu (mệnh giá 10.000 đ); VCSH của cổ đông công ty mẹ
+    14110: "von_gop",
+    14240: "loi_ich_co_dong_khong_kiem_soat",
 }
 IS_ITEMS = {  # Kết quả kinh doanh (số phát sinh trong quý)
     421900: "thu_nhap_lai_thuan",
     23003: "loi_nhuan_sau_thue",
+    23000: "lnst_cong_ty_me",          # LNST của cổ đông công ty mẹ – tử số của EPS
 }
 # Chỉ giữ chỉ tiêu dùng để tính 6 chỉ số hoặc đối chiếu; các chỉ tiêu khác vẫn còn nguyên trong data/raw.
 EARNING_ASSET_COLS = [
@@ -131,6 +138,8 @@ RATIO_CODES = {
     "NET_INTEREST_MARGIN_TR_AVG5Q": "nim_ttm_vnd",   # 4 quý gần nhất – chỉ đối chiếu trong báo cáo kiểm tra
     "ROAA_TR_AVG5Q": "roa_ttm_vnd",
     "ROAE_TR_AVG5Q": "roe_ttm_vnd",
+    "EPS_TR": "eps_4q_vnd",                          # EPS 4 quý gần nhất – chỉ đối chiếu
+    "CUSTOMER_LOANS_AQ_GRYOY": "tang_truong_cho_vay_vnd",  # tăng trưởng cho vay so cùng kỳ – chỉ đối chiếu
 }
 
 # CAR cuối năm từ báo cáo công bố thông tin tỷ lệ an toàn vốn của ngân hàng (bản lưu trên Vietstock,

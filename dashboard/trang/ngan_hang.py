@@ -108,6 +108,38 @@ with gd.the("nganh"):
             st.html(f"<div style='display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:-8px'>"
                     f"<b>{mh.TEN_BIEN[cs]}</b><span class='num' style='color:var(--nhat)'>{so(dong[cs])}</span></div>")
             bd.ve(bd.dai_nganh(b4, ma, cs, ds_ky, ky), key=f"nh_dai_{cs}")
+    ky8 = ds_ky[max(0, vt - 7): vt + 1]
+    bang = pd.DataFrame({mh.TEN_BIEN[cs]: nh.loc[ky8, cs] for cs in cf.DS_CHI_SO}).T
+    bang.columns = [f"Q{k[-1]}/{k[2:4]}" for k in ky8]
+    bang[f"Trung vị ngành {nhan_ky}"] = [nganh[cs].median() for cs in cf.DS_CHI_SO]
+    bang[f"Thấp nhất – cao nhất {nhan_ky}"] = [f"{so(nganh[cs].min())} – {so(nganh[cs].max())}" for cs in cf.DS_CHI_SO]
+    gd.bang_so(bang.rename_axis(f"{ma} (%)"), f"Xem bảng số: {ma} 8 quý gần nhất và mặt bằng ngành", an_chi_so=False,
+               dinh_dang={c: "%.2f" for c in bang.columns[:-1]})
+
+# ---- Tăng trưởng & định giá -----------------------------------------------------------------------------------------
+TT = [("tang_truong_tin_dung_yoy", "Tín dụng", "so cùng kỳ"), ("tang_truong_huy_dong_yoy", "Huy động", "so cùng kỳ"),
+      ("tang_truong_lnst_luy_ke", "LNST lũy kế", f"{ky[-1]} quý so cùng kỳ"),
+      ("tang_truong_lnst_4_quy", "LNST 4 quý", "so cùng kỳ")]
+DG = [("pe", "P/E", 1, " lần"), ("pb", "P/B", 2, " lần")]
+with gd.the("tang-truong"):
+    tt_ytd = dong["tang_truong_tin_dung_ytd"]
+    gd.tieu_the("Tăng trưởng & định giá",
+                f"Tín dụng tăng {so(tt_ytd, 1)} từ đầu năm đến {nhan_ky}" if tt_ytd == tt_ytd else "Tăng trưởng so cùng kỳ",
+                "<a href='dinh_gia' target='_self'>Xem Định giá</a>")
+    o_tt = []
+    for c, ten, ghi in TT:
+        h = int(nganh[c].rank(ascending=False, method="min")[ma]) if dong[c] == dong[c] else None
+        # Tăng nhanh không đồng nghĩa với tốt (có thể là tăng nóng) -> ghi thứ hạng tốc độ, không ghi "hạng"
+        o_tt.append({"nhan": ten, "hang": f"nhanh thứ {h}/8" if h else "", "so": so(dong[c], 1, dau=True), "ghi": ghi,
+                     "spark": gd.sparkline(nh[c].iloc[max(0, vt - 7): vt + 1].tolist(), gd.mau_nh(ma), 72, 30, vung=False)})
+    for c, ten, le, dv in DG:
+        o_tt.append({"nhan": ten, "hang": f"trung vị 8 NH {so(nganh[c].median(), le, '')}", "so": so(dong[c], le, dv),
+                     "ghi": "giá cuối quý", "spark": gd.sparkline(nh[c].iloc[max(0, vt - 7): vt + 1].tolist(),
+                                                                  gd.mau_nh(ma), 72, 30, vung=False)})
+    gd.the_so(o_tt, rong=150, hep=True)
+    gd.nguon("Tín dụng, huy động: số dư cuối quý so với cùng quý năm trước. LNST 4 quý: tổng 4 quý gần nhất so cùng kỳ. "
+             f"P/E, P/B: giá thực tế cuối quý / EPS 4 quý, giá trị sổ sách mỗi cổ phiếu · EPS {so(dong['eps_4_quy'], 0, ' đ')}, "
+             f"BVPS {so(dong['bvps'], 0, ' đ')}.")
 
 # ---- Giá & sự kiện -------------------------------------------------------------------------------------------------
 sk = ds["su_kien_chi_tiet"]
@@ -123,6 +155,14 @@ with gd.the("gia"):
     g = ds["gia_ngay"] if tu is None else ds["gia_ngay"][ds["gia_ngay"]["ngay"] >= tu]
     s = sk if tu is None else sk[sk["ngay_cong_bo"] >= tu]
     bd.ve(bd.gia_su_kien(g, s, ma), key="nh_gia")
+    q_nh = nh.loc[[k for k in ds_ky if k <= ky], ["gia_cuoi_quy", "gia_thuc_te_cuoi_quy", "ty_suat_sinh_loi_quy"]].iloc[::-1]
+    q_nh.index = [f"Q{k[-1]}/{k[:4]}" for k in q_nh.index]
+    gd.bang_so(q_nh.rename_axis("Quý").rename(columns={"gia_cuoi_quy": "Giá cuối quý, đã điều chỉnh (nghìn đ)",
+                                                        "gia_thuc_te_cuoi_quy": "Giá thực tế (nghìn đ)",
+                                                        "ty_suat_sinh_loi_quy": "Lợi suất trong quý"}),
+               "Xem bảng số: giá cuối mỗi quý", an_chi_so=False, cao=320,
+               dinh_dang={"Giá cuối quý, đã điều chỉnh (nghìn đ)": "%.2f", "Giá thực tế (nghìn đ)": "%.2f",
+                          "Lợi suất trong quý": "%+.2f%%"})
 
 # ---- Tín hiệu & nhóm -----------------------------------------------------------------------------------------------
 dong_db = kq["du_lieu"][(kq["du_lieu"]["ma_nh"] == ma) & (kq["du_lieu"]["ky"] == ky)]
@@ -152,7 +192,7 @@ with c1, gd.the("tin-hieu"):
             f"style='font-size:2.2rem;font-weight:700;line-height:1'>{p_tang:.0%}</span><span style='color:var(--nhat)'>"
             f"khả năng giá tăng · {'nghiêng về tăng' if p_tang >= 0.5 else 'nghiêng về không tăng'}{ket}</span></div>"
             f"<div style='position:relative;height:8px;border-radius:4px;background:var(--mat2);margin:12px 0 14px 0'>"
-            f"<div style='position:absolute;left:0;top:0;height:8px;border-radius:4px;width:{p_tang * 100:.0f}%;"
+            f"<div class='thanh-chay' style='position:absolute;left:0;top:0;height:8px;border-radius:4px;width:{p_tang * 100:.0f}%;"
             f"background:{'var(--nhan)' if p_tang >= 0.5 else 'var(--nen-xam)'}'></div><div style='position:absolute;left:50%;"
             f"top:-4px;height:16px;border-left:2px solid var(--muc)'></div></div>"
             f"<div class='nguon' style='margin-bottom:6px'>{len(ls)} quý gần nhất: mô hình đoán và kết quả thực tế</div>"

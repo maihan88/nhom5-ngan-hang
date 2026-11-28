@@ -67,7 +67,7 @@ dashboard/
 ├── .streamlit/config.toml # theme sáng/tối than chì + vàng đồng, font Inter (chữ) + JetBrains Mono (số) + Merriweather (câu nhận định)
 ├── src/                   # bản sao code của Nghi (config, data_loader, viz, thong_ke) – KHÔNG sửa ở đây
 ├── data/                  # 6 bảng CSV + data_dictionary.csv của Hân
-├── outputs/               # 4 bảng kết quả thống kê của Nghi; outputs/ml: bảng kết quả của Quân
+├── outputs/               # 6 bảng kết quả thống kê của Nghi; outputs/ml: bảng kết quả của Quân
 ├── mo_hinh/               # 3 mô hình Logistic (.pkl) + thong_tin.json: danh sách & thứ tự biến, ngày xuất, phiên bản
 ├── xuat_mo_hinh.py        # huấn luyện và xuất mo_hinh/ (tự chạy cuối dong_bo_du_lieu.py)
 └── dong_bo_du_lieu.py     # chép dữ liệu/kết quả từ thư mục từng người vào đây, rồi gọi xuat_mo_hinh.py

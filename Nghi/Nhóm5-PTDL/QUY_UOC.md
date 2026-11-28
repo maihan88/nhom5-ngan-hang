@@ -72,9 +72,9 @@ st.plotly_chart(ve_duong_chi_so(b4, chi_so=chi_so, ma_nh=ma_nh), use_container_w
 
 Xuất PNG cho báo cáo làm riêng trong notebook bằng `cf.luu_hinh(fig, "ten_file")` (1000×560, scale 2). Tên file PNG đặt theo dạng `<phần>_<nội dung>`, ví dụ `p3_bump_roe.png`.
 
-## 5. Cấu trúc 4 file bảng kết quả
+## 5. Cấu trúc 6 file bảng kết quả
 
-Cả 4 file ở dạng dài, mã hóa `utf-8-sig`, ghi bằng `xuat_ket_qua(df, ten)` (hàm tự báo lỗi nếu thiếu cột). Cột không áp dụng để trống. Dashboard đọc: `pd.read_csv("outputs/<ten>.csv", encoding="utf-8-sig")`. Có thể lấy khung rỗng bằng `khung_rong(ten)` để dựng trang trước.
+Cả 6 file ở dạng dài, mã hóa `utf-8-sig`, ghi bằng `xuat_ket_qua(df, ten)` (hàm tự báo lỗi nếu thiếu cột). Cột không áp dụng để trống. Dashboard đọc: `pd.read_csv("outputs/<ten>.csv", encoding="utf-8-sig")`. Có thể lấy khung rỗng bằng `khung_rong(ten)` để dựng trang trước.
 
 **`thong_ke_mo_ta.csv`** – thống kê mô tả (câu 1, 2 và mô tả chung)
 `chi_so, cap_do, ma_nh, nam, loai_hinh_so_huu, mau_du_lieu, so_quan_sat, trung_binh, trung_vi, do_lech_chuan, nho_nhat, lon_nhat, don_vi`
@@ -91,6 +91,14 @@ Cả 4 file ở dạng dài, mã hóa `utf-8-sig`, ghi bằng `xuat_ket_qua(df, 
 **`tuong_quan.csv`** – tương quan chỉ số với lợi suất quý (câu 3)
 `chi_so, bien_so_sanh, mau_du_lieu, phan_tich, so_quan_sat, pearson_r, pearson_p, pearson_p_hieu_chinh, spearman_rho, spearman_p, spearman_p_hieu_chinh, phuong_phap_hieu_chinh, xep_hang_do_manh`
 `phan_tich` ∈ {`chinh`, `kiem_tra_lai`} – dashboard hiển thị dòng `chinh`. `mau_du_lieu` ∈ {`chinh`, `car_cong_bo`, `q4_2021_2024`, `loai_bien_dong_chung`, `thay_doi_chi_so`, `cap_ngan_hang`}. `xep_hang_do_manh` xếp theo |spearman_rho| trong cùng một mẫu. *(Cập nhật ở Phần 5: thêm cột `phan_tich`.)*
+
+**`tang_truong.csv`** – tăng trưởng đều (câu 2 mở rộng, notebook 07)
+`chi_so, cap_do, ma_nh, loai_hinh_so_huu, nam, gia_tri, do_lech_chuan, so_nam, so_nam_am, hang, hang_deu, danh_gia`
+`chi_so` ∈ {`tin_dung`, `huy_dong`, `lnst`}; `cap_do` = `nam` (tăng trưởng năm, lấy dòng Q4 so cùng kỳ) hoặc `tom_tat` (cả giai đoạn: trung bình, độ lệch chuẩn, xếp hạng). `danh_gia` so với trung vị 8 ngân hàng: Nhanh và đều / Nhanh nhưng thất thường / Chậm nhưng đều / Chậm và thất thường.
+
+**`dinh_gia.csv`** – P/B so với ROE (câu 3 mới, notebook 07)
+`cap_do, ma_nh, loai_hinh_so_huu, nam, quy, roe_4_quy, pb, pe, npl, roe_trung_vi, pb_trung_vi, o_phan_tu, danh_gia, pb_theo_duong, lech_so_voi_duong_pct, do_doc, he_so_chan, so_quan_sat, spearman_rho, spearman_p`
+`cap_do` ∈ {`ngan_hang_quy` (mỗi ngân hàng–quý), `quy` (đường Theil–Sen và Spearman của quý), `toan_bo`, `loai_bien_dong_chung`, `cap_ngan_hang`}. `danh_gia`: ROE cao – P/B thấp = "Rẻ so với ROE"; ROE thấp – P/B cao = "Đắt so với ROE" (theo trung vị của quý). Dùng **ROE 4 quý** (`roe_4_quy`), không dùng `roe` một quý nhân 4.
 
 ## 6. Lưu ý dữ liệu đã thống nhất (từ bước kiểm tra)
 

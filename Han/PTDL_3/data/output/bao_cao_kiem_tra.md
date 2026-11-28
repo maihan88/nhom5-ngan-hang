@@ -57,6 +57,8 @@ Chênh lệch lớn có thể do số quý bị lũy kế hoặc BCTC năm kiể
 - VPB Q1/2026: `ldr` = 152.466 (ngoài [40, 130])
 - VPB Q2/2026: `ldr` = 158.469 (ngoài [40, 130])
 - VPB Q3/2026: `ldr` = 152.846 (ngoài [40, 130])
+- STB Q2/2026: `pe` = 45.173 (ngoài [2, 40])
+- STB Q3/2026: `pe` = 91.460 (ngoài [2, 40])
 
 ## 4b. CAR 31/12: nguồn từng năm và việc cần làm
 
@@ -95,25 +97,63 @@ Số VNDirect là số 4 quý gần nhất (TTM): tổng 4 quý / bình quân 5 
 
 | Chỉ số | Số quý so được | Lệch trung vị (điểm %) | 90% số quý lệch dưới | Lệch lớn nhất | Quý lệch nhiều nhất |
 |---|---|---|---|---|---|
-| ROA | 160 | 0.013 | 0.076 | 0.432 | VPB Q2/2023 |
-| ROE | 160 | 0.149 | 0.548 | 2.716 | VPB Q2/2023 |
-| NIM | 160 | 0.353 | 0.517 | 0.659 | VPB Q3/2025 |
+| ROA | 184 | 0.010 | 0.078 | 0.432 | VPB Q2/2023 |
+| ROE | 184 | 0.149 | 0.569 | 2.716 | VPB Q2/2023 |
+| NIM | 184 | 0.341 | 0.511 | 0.659 | VPB Q3/2025 |
 
 Lệch trung vị theo ngân hàng (điểm %):
 
 | ma_nh | ROA | ROE | NIM |
 |---|---|---|---|
-| ACB | 0.000 | 0.000 | 0.408 |
-| BID | 0.018 | 0.334 | 0.218 |
-| CTG | 0.007 | 0.116 | 0.348 |
-| MBB | 0.048 | 0.506 | 0.262 |
-| STB | 0.000 | 0.000 | 0.263 |
-| TCB | 0.036 | 0.229 | 0.372 |
-| VCB | 0.001 | 0.059 | 0.422 |
-| VPB | 0.061 | 0.430 | 0.556 |
+| ACB | 0.000 | 0.000 | 0.361 |
+| BID | 0.018 | 0.338 | 0.215 |
+| CTG | 0.007 | 0.108 | 0.323 |
+| MBB | 0.051 | 0.545 | 0.273 |
+| STB | 0.000 | 0.000 | 0.231 |
+| TCB | 0.045 | 0.275 | 0.364 |
+| VCB | 0.001 | 0.061 | 0.419 |
+| VPB | 0.051 | 0.327 | 0.531 |
 
 - Lệch nhỏ nghĩa là số liệu gốc (LNST, tổng tài sản, vốn chủ sở hữu, thu nhập lãi thuần) lấy đúng.
 - Lệch đều ở mọi ngân hàng thường do khác định nghĩa (vd tài sản sinh lãi của NIM; VNDirect không công bố chi tiết), không phải lỗi dữ liệu. Chỉ lệch bất thường ở vài quý mới cần tra lại.
+
+## 5b. Đối chiếu EPS và tăng trưởng tín dụng với VNDirect
+
+| Chỉ số | Số quý so được | Lệch trung vị | 90% số quý lệch dưới | Lệch lớn nhất | Quý lệch nhiều nhất |
+|---|---|---|---|---|---|
+| EPS 4 quý | 184 | 0.00 % | 0.45 % | 48.99 % | VPB Q3/2022 |
+| Tăng trưởng tín dụng so cùng kỳ | 184 | 0.00 điểm % | 0.00 điểm % | 0.00 điểm % | CTG Q4/2023 |
+
+- EPS nhóm tự tính dùng số cổ phiếu CUỐI quý (khớp giá cuối quý khi tính P/E); VNDirect có thể dùng số cổ phiếu bình quân, nên lệch lớn thường rơi vào các quý ngay sau đợt chia cổ tức bằng cổ phiếu.
+
+Quý số cổ phiếu tăng > 5% so với quý trước (thường là chia cổ tức bằng cổ phiếu, phát hành thêm):
+
+- ACB Q3/2021: +25.0%
+- ACB Q3/2022: +25.0%
+- ACB Q2/2023: +15.0%
+- ACB Q2/2024: +15.0%
+- ACB Q2/2025: +15.0%
+- ACB Q3/2026: +13.0%
+- BID Q4/2021: +25.8%
+- BID Q4/2023: +12.7%
+- BID Q4/2024: +21.0%
+- BID Q3/2026: +6.8%
+- CTG Q3/2021: +29.1%
+- CTG Q4/2023: +11.7%
+- CTG Q4/2025: +44.6%
+- MBB Q3/2021: +35.0%
+- MBB Q4/2022: +20.0%
+- MBB Q3/2023: +15.0%
+- MBB Q1/2025: +15.0%
+- MBB Q3/2025: +32.0%
+- MBB Q3/2026: +25.0%
+- TCB Q2/2024: +100.0%
+- VCB Q1/2022: +27.6%
+- VCB Q3/2023: +18.1%
+- VCB Q1/2025: +49.5%
+- VPB Q4/2021: +78.1%
+- VPB Q4/2022: +49.7%
+- VPB Q4/2023: +17.7%
 
 ## 6. Quý có ít phiên giao dịch (< 50)
 

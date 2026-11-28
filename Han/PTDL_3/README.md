@@ -13,6 +13,7 @@ bằng biến môi trường `PTDL_DEN_QUY` và `PTDL_GIA_DEN` (xem mục 2).
 |---|---|---|
 | BCTC quý (tổng TS, VCSH, LNST, dư nợ, thu nhập lãi…) | API công khai của **dstock (VNDirect)** `api-finfo.vndirect.com.vn/v4/financial_statements` | Trả JSON có cấu trúc, dùng đúng mẫu BCTC ngân hàng (TT49), mã chỉ tiêu cố định. CafeF/Vietstock trả HTML hay đổi giao diện, Vietstock còn cần token đăng nhập. |
 | NPL | VNDirect `/v4/ratios` | BCTC dạng bảng không có phân loại nợ (nằm trong thuyết minh PDF). VNDirect đã tổng hợp sẵn. |
+| Tăng trưởng, EPS, BVPS, P/E, P/B | **Tự tính** từ BCTC VNDirect (thêm vốn góp, LNST và VCSH của cổ đông công ty mẹ) và giá thực tế cuối quý | Lấy BCTC từ Q1/2019 để có số cùng kỳ cho năm 2021. EPS, tăng trưởng tín dụng được đối chiếu với số VNDirect trong báo cáo kiểm tra (mục 5b). |
 | CAR (31/12 mỗi năm) | **Báo cáo công bố thông tin tỷ lệ an toàn vốn** của ngân hàng, bản PDF Vietstock lưu theo link cố định (`crawler/car_reports.py`); dự phòng: VNDirect `/v4/ratios` | Số gốc của ngân hàng. VNDirect từng ghi sai (8,00 cho BID, CTG 2022–2024; 10,02 cho MBB 2021) và không cập nhật từ năm 2025. |
 | Giá cổ phiếu ngày | VNDirect `/v4/stock_prices` | Có cả giá **đã điều chỉnh** (adClose). Cần giá này vì ngân hàng chia cổ tức bằng cổ phiếu gần như năm nào cũng có. |
 | Sự kiện tăng vốn | VNDirect `/v4/events` | Dữ liệu sự kiện quyền có cấu trúc, ngày công bố chính xác. |
@@ -48,7 +49,7 @@ $env:PTDL_DEN_QUY = "2026Q3"; $env:PTDL_GIA_DEN = "2026-11-14"; py run_pipeline.
 | `bang2b_gia_quy.csv` | Bảng 2: gộp theo quý, gồm `ty_suat_sinh_loi_quy` và biến mục tiêu `xu_huong_quy_sau` |
 | `bang3a_su_kien_chi_tiet.csv` | Bảng 3: từng sự kiện kèm ngày, tiêu đề và link (dùng để rà soát) |
 | `bang3b_su_kien_quy.csv` | Bảng 3: theo quý, gồm `co_su_kien`, `so_luong_su_kien`, `loai_su_kien`, `sk_*` |
-| `bang4_tong_hop.csv` | **Bảng 4 bàn giao**: 176 dòng × 40 cột, mỗi dòng là 1 ngân hàng × 1 quý |
+| `bang4_tong_hop.csv` | **Bảng 4 bàn giao**: 8 ngân hàng × số quý (hiện 184 dòng × 55 cột), mỗi dòng là 1 ngân hàng × 1 quý; có thêm P/E, P/B (tính từ giá thực tế cuối quý) |
 | `mo_ta_du_lieu.md` | **Đọc đầu tiên**: mỗi file / mỗi cột nói về chuyện gì, viết bằng lời thường, kèm gợi ý cột cho từng câu hỏi nghiên cứu |
 | `data_dictionary.csv/.md` | Giải thích **mọi cột của mọi file**: ý nghĩa, đơn vị, công thức, vai trò (khóa / biến phân tích / nhãn / đối chiếu…), dùng cho câu hỏi nào, lưu ý và thống kê nhanh (ô trống, min, max, trung bình, ví dụ) |
 | `bao_cao_kiem_tra.md` | Kiểm tra chất lượng: độ phủ, ô thiếu, đối chiếu LNST năm, đối chiếu ROA/ROE/NIM với VNDirect, giá trị bất thường |

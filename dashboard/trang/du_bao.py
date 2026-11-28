@@ -100,6 +100,9 @@ with c2, gd.the("giai-thich"):
     dg_ma, chan = mh.dong_gop(kq, ten_mh, dong_xem)
     gd.tieu_the("Yếu tố kéo tín hiệu", f"{ma} · khả năng tăng {p:.0%} · chỉ là liên hệ thống kê, không phải nhân quả")
     bd.ve(bd.dong_gop(dg_ma, cao=260), key="db_dg")
+    gd.bang_so(dg_ma.sort_values("dong_gop", ascending=False)[["ten", "gia_tri", "dong_gop"]].rename(columns={
+        "ten": "Yếu tố", "gia_tri": "Giá trị", "dong_gop": "Tác động (+ về tăng, − về không tăng)"}),
+               dinh_dang={"Giá trị": "%.2f", "Tác động (+ về tăng, − về không tăng)": "%+.3f"})
 
 with gd.the("lich-su"):
     gd.tieu_the(f"Tín hiệu qua các quý · {ma}",
@@ -108,5 +111,13 @@ with gd.the("lich-su"):
     ls = d[d["ma_nh"] == ma].copy()
     ls["p"] = mh.xac_suat(kq, ten_mh, ls)
     bd.ve(bd.lich_su_tin_hieu(ls, ma, nam_test, mh.NHAN), key="db_ls")
+    b = ls[["ky", "p", mh.NHAN, "ty_suat_sinh_loi_quy_sau"]].iloc[::-1].copy()
+    b["Kết quả"] = [("–" if t != t else ("đúng" if (p >= 0.5) == (t == 1) else "sai")) for p, t in zip(b["p"], b[mh.NHAN])]
+    b["ky"] = [f"Q{k[-1]}/{k[:4]}" for k in b["ky"]]
+    b["p"] = b["p"] * 100
+    b[mh.NHAN] = b[mh.NHAN].map({1: "tăng", 0: "không tăng"}).fillna("chưa có")
+    gd.bang_so(b.rename(columns={"ky": "Số liệu quý", "p": "Khả năng tăng", mh.NHAN: "Thực tế",
+                                 "ty_suat_sinh_loi_quy_sau": "Biến động giá quý sau"}), cao=320,
+               dinh_dang={"Khả năng tăng": "%.0f%%", "Biến động giá quý sau": "%+.1f%%"})
 
 gd.chan_trang()
