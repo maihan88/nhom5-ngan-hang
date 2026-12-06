@@ -45,8 +45,6 @@ KET_QUA_NGHI = ["thong_ke_mo_ta.csv", "xep_hang_nam.csv", "kiem_dinh_nhom.csv", 
                 "tang_truong.csv", "dinh_gia.csv"]
 # Ô có các chữ này chỉ vẽ/ghép/chép hình -> lỗi thì bỏ qua
 DAU_HIEU_O_PHU = ["THU_MUC_HINH", "from PIL"]
-# Ô gọi script không còn trong repo (06_tong_hop gọi chay_lai_toan_bo.py) -> không chạy
-DAU_HIEU_O_BO = ["chay_lai_toan_bo"]
 
 MOI_TRUONG = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", "MPLBACKEND": "Agg"}
 
@@ -135,7 +133,7 @@ def chay_notebook(duong_dan):
     o_code = [c for c in nb["cells"] if c["cell_type"] == "code"]
     for i, o in enumerate(o_code, 1):
         ma = "".join(o["source"])
-        if not ma.strip() or any(d in ma for d in DAU_HIEU_O_BO):
+        if not ma.strip():
             continue
         try:
             exec(compile(ma, f"{Path(duong_dan).name}[ô {i}]", "exec"), ns)

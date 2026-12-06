@@ -8,12 +8,11 @@ Dữ liệu gốc nằm ở thư mục gốc và được giữ nguyên. Mỗi m
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe src/run_pipeline.py
-.\.venv\Scripts\python.exe src/create_notebooks.py
 ```
 
 `run_pipeline.py` đọc dictionary và kiểm tra mọi bảng, lưu báo cáo readiness trước khi import/fit mô hình. Nếu NOT READY, dừng huấn luyện. Nếu READY, chạy Logistic, K-Means và PCA rồi xuất báo cáo cuối. Notebook đã có Markdown giải thích và output thực thi.
 
-`requirements.txt` chốt các thư viện chính đúng phiên bản đã chạy. `requirements-lock.txt` chốt toàn bộ phụ thuộc. Có thể dùng `pip install -r requirements-lock.txt` để tái lập môi trường Python 3.13 đã sử dụng.
+`requirements.txt` chốt các thư viện chính đúng phiên bản đã chạy.
 
 ## Phương pháp
 
