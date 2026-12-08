@@ -6,10 +6,12 @@ Chạy lại mỗi khi Hân chạy lại pipeline hoặc Nghi/Quân cập nhật
 
 Nguồn (thư mục làm việc của từng người)                          ->  Đích (trong dashboard/)
   Han/PTDL_3/data/output/      6 bảng CSV + data_dictionary.csv     ->  data/
-  Nghi/Nhóm5-PTDL/src/         config, data_loader, viz, thong_ke   ->  src/
-  Nghi/Nhóm5-PTDL/outputs/     6 bảng kết quả thống kê              ->  outputs/
-  Quan/dataset_nhom5/outputs/tables/   bảng kết quả mô hình         ->  outputs/ml/
+  Nghi/Nhóm5-PTDL/src/         config, data_loader, thong_ke        ->  src/
+  Nghi/Nhóm5-PTDL/outputs/     5 bảng kết quả thống kê web dùng     ->  outputs/
+  Quan/dataset_nhom5/outputs/tables/   k_selection.csv (chọn K)     ->  outputs/ml/
 
+Chỉ chép những file web thật sự đọc: xếp hạng năm, mô hình Logistic, K-Means và PCA được web tự tính lại
+(web/du_lieu.py, web/mo_hinh.py) nên không cần chép bảng kết quả tương ứng.
 Cuối cùng chạy xuat_mo_hinh.py để xuất lại mô hình (.pkl) khớp với dữ liệu vừa đồng bộ.
 Sau khi đồng bộ, dashboard/ tự chứa đủ mọi thứ để đẩy lên GitHub và chạy trên Streamlit Community Cloud.
 """
@@ -25,14 +27,11 @@ NGUON = [
       "bang3a_su_kien_chi_tiet.csv", "bang3b_su_kien_quy.csv", "bang4_tong_hop.csv",
       "data_dictionary.csv"]),
     (NHOM / "Nghi" / "Nhóm5-PTDL" / "src", GOC / "src",
-     ["__init__.py", "config.py", "data_loader.py", "viz.py", "thong_ke.py"]),
+     ["__init__.py", "config.py", "data_loader.py", "thong_ke.py"]),
     (NHOM / "Nghi" / "Nhóm5-PTDL" / "outputs", GOC / "outputs",
-     ["thong_ke_mo_ta.csv", "xep_hang_nam.csv", "kiem_dinh_nhom.csv", "tuong_quan.csv",
-      "tang_truong.csv", "dinh_gia.csv"]),
+     ["thong_ke_mo_ta.csv", "kiem_dinh_nhom.csv", "tuong_quan.csv", "tang_truong.csv", "dinh_gia.csv"]),
     (NHOM / "Quan" / "dataset_nhom5" / "outputs" / "tables", GOC / "outputs" / "ml",
-     ["model_comparison.csv", "logistic_coefficients.csv", "test_predictions.csv",
-      "cluster_assignments.csv", "cluster_profiles.csv", "k_selection.csv",
-      "pca_explained_variance.csv", "pca_loadings.csv"]),
+     ["k_selection.csv"]),
 ]
 
 

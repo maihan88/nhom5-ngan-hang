@@ -37,8 +37,8 @@ def _ky_cuoi() -> pd.Period:
     """Quý cuối của bộ dữ liệu.
 
     Mặc định: quý gần nhất đã qua hạn công bố BCTC (cuối quý + LABEL_LAG_DAYS <= hôm nay), nên mỗi lần
-    chạy pipeline tự lấy thêm quý mới. Đặt biến môi trường PTDL_DEN_QUY (vd "2025Q4") để chốt cố định –
-    dùng khi cần tái lập đúng bộ dữ liệu 2021–2025 của báo cáo.
+    chạy pipeline tự lấy thêm quý mới. Đặt biến môi trường PTDL_DEN_QUY (vd "2026Q3") để chốt cố định –
+    dùng khi cần tái lập đúng bộ dữ liệu của báo cáo (Q1/2021–Q3/2026).
     """
     chot = os.environ.get("PTDL_DEN_QUY", "").strip().upper()
     if chot:
@@ -69,11 +69,10 @@ EVENT_FROM = f"{START_YEAR}-01-01"
 EVENT_TO = END_DATE.isoformat()
 
 # Khóa cache của các nguồn không ghi khoảng ngày trong khóa (BCTC, chỉ số, sự kiện, tin) được gắn thêm kỳ
-# cuối, để khi có quý mới thì tải lại thay vì đọc cache cũ. Bộ cache gốc tải với kỳ cuối Q4/2025 giữ
-# khóa cũ (không hậu tố) để `PTDL_DEN_QUY=2025Q4 python run_pipeline.py --offline` vẫn chạy được.
-CACHE_TAG = "" if END_DATE == date(2025, 12, 31) else f"_den{FIN_TO}"
-# BCTC và chỉ số VNDirect: khóa cache ghi thêm ngày bắt đầu (bản cũ lấy từ 2020-12-31 giữ khóa cũ)
-FIN_TAG = CACHE_TAG + ("" if FIN_FROM == "2020-12-31" else f"_tu{FIN_FROM}")
+# cuối, để khi có quý mới thì tải lại thay vì đọc cache cũ.
+CACHE_TAG = f"_den{FIN_TO}"
+# BCTC và chỉ số VNDirect: khóa cache ghi thêm ngày bắt đầu
+FIN_TAG = CACHE_TAG + f"_tu{FIN_FROM}"
 
 # ---------------------------------------------------------------------------
 # Thư mục
