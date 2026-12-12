@@ -1,0 +1,99 @@
+diff --git a/Han/PTDL_3/crawler/config.py b/Han/PTDL_3/crawler/config.py
+index e41afe5..d9babc7 100644
+--- a/Han/PTDL_3/crawler/config.py
++++ b/Han/PTDL_3/crawler/config.py
+@@ -41,11 +41,16 @@ def _ky_cuoi() -> pd.Period:
+     dùng khi cần tái lập đúng bộ dữ liệu của báo cáo (Q1/2021–Q3/2026).
+     """
+     chot = os.environ.get("PTDL_DEN_QUY", "").strip().upper()
+-    if chot:
+-        return pd.Period(chot, freq="Q")
+     ky = pd.Period(date.today(), freq="Q") - 1
+     while ky.end_time.date() + timedelta(days=LABEL_LAG_DAYS) > date.today():
+         ky -= 1
++    if chot:
++        ky_chot = pd.Period(chot, freq="Q")  # sai định dạng (vd 2026Q5, abc) -> DateParseError
++        # Quý chưa qua hạn công bố BCTC thì chưa đủ dữ liệu: dừng ngay, không âm thầm tạo các dòng thiếu số liệu
++        if ky_chot > ky:
++            raise ValueError(f"PTDL_DEN_QUY = {chot}: quý này chưa qua hạn công bố BCTC (cuối quý + "
++                             f"{LABEL_LAG_DAYS} ngày); quý mới nhất có thể chốt là {ky}.")
++        return ky_chot
+     return ky
+ 
+ 
+diff --git a/Han/PTDL_3/crawler/events.py b/Han/PTDL_3/crawler/events.py
+index 0465cca..9b70dfe 100644
+--- a/Han/PTDL_3/crawler/events.py
++++ b/Han/PTDL_3/crawler/events.py
+@@ -60,7 +60,7 @@ _OTHER_RX = {name: _word_rx([name]) for name in OTHER_BANKS}
+ 
+ def banks_mentioned(text: str) -> set[str]:
+     """Tập ngân hàng (trong & ngoài phạm vi) được nhắc tới trong đoạn văn bản."""
+-    text = _nfc(text or "")
++    text = _nfc(text) if isinstance(text, str) else ""  # NaN/None/số -> chuỗi rỗng
+     found = {c for c, rx in _BANK_RX.items() if rx.search(text)}
+     found |= {n for n, rx in _OTHER_RX.items() if rx.search(text)}
+     return found
+@@ -77,7 +77,9 @@ _RULES = [(cat, _compile(r.get("any")), _compile(r.get("require")), _compile(r.g
+ 
+ def classify(title: str) -> str | None:
+     """Trả về mã loai_su_kien hoặc None nếu là tin thường quy / không thuộc nhóm nào."""
+-    t = " " + _nfc(title or "").lower() + " "
++    if not isinstance(title, str):  # None, NaN (ô trống khi đọc CSV), số... -> không phải tin
++        return None
++    t = " " + _nfc(title).lower() + " "
+     if _EXCLUDE_RE.search(t):
+         return None
+     for cat, any_rx, req_rx, deny_rx in _RULES:
+@@ -95,7 +97,9 @@ def is_off_target(code: str, title: str) -> bool:
+     """True nếu tin không nói riêng về ngân hàng `code`:
+     - tiêu đề CBTT dạng 'XXX: ...' nhưng XXX là mã khác (CafeF đôi khi gắn nhầm mã),
+     - hoặc là tin tổng hợp nhắc từ INDUSTRY_NEWS_MIN_BANKS ngân hàng trở lên."""
+-    m = re.match(r"^\s*([A-Z]{3}):", title or "")
++    if not isinstance(title, str):  # tiêu đề trống: không có căn cứ coi là tin ngành / sai mã
++        return False
++    m = re.match(r"^\s*([A-Z]{3}):", title)
+     if m and m.group(1) != code:
+         return True
+     return len(banks_mentioned(title)) >= config.INDUSTRY_NEWS_MIN_BANKS
+diff --git "a/Nghi/Nh\303\263m5-PTDL/src/thong_ke.py" "b/Nghi/Nh\303\263m5-PTDL/src/thong_ke.py"
+index 896aab4..65b0a2d 100644
+--- "a/Nghi/Nh\303\263m5-PTDL/src/thong_ke.py"
++++ "b/Nghi/Nh\303\263m5-PTDL/src/thong_ke.py"
+@@ -225,6 +225,8 @@ def kiem_dinh_hai_nhom(a, b, alpha=0.05, bat_buoc=None):
+     Độ lớn hiệu ứng: t-test → Cohen d; Mann-Whitney → tương quan hạng biserial r (−1..1).
+     """
+     a, b = pd.Series(a).dropna(), pd.Series(b).dropna()
++    if min(len(a), len(b)) < 3:  # Shapiro-Wilk cần >= 3 quan sát; SciPy mới chỉ cảnh báo, trả NaN rồi chạy tiếp
++        raise ValueError(f"Mỗi nhóm cần ít nhất 3 quan sát (hiện có {len(a)} và {len(b)}).")
+     sh_a, sh_b = stats.shapiro(a).pvalue, stats.shapiro(b).pvalue
+     lev = stats.levene(a, b).pvalue
+     if bat_buoc:
+diff --git a/dashboard/src/thong_ke.py b/dashboard/src/thong_ke.py
+index 896aab4..65b0a2d 100644
+--- a/dashboard/src/thong_ke.py
++++ b/dashboard/src/thong_ke.py
+@@ -225,6 +225,8 @@ def kiem_dinh_hai_nhom(a, b, alpha=0.05, bat_buoc=None):
+     Độ lớn hiệu ứng: t-test → Cohen d; Mann-Whitney → tương quan hạng biserial r (−1..1).
+     """
+     a, b = pd.Series(a).dropna(), pd.Series(b).dropna()
++    if min(len(a), len(b)) < 3:  # Shapiro-Wilk cần >= 3 quan sát; SciPy mới chỉ cảnh báo, trả NaN rồi chạy tiếp
++        raise ValueError(f"Mỗi nhóm cần ít nhất 3 quan sát (hiện có {len(a)} và {len(b)}).")
+     sh_a, sh_b = stats.shapiro(a).pvalue, stats.shapiro(b).pvalue
+     lev = stats.levene(a, b).pvalue
+     if bat_buoc:
+diff --git a/dashboard/web/mo_hinh.py b/dashboard/web/mo_hinh.py
+index 57a0478..16b73fc 100644
+--- a/dashboard/web/mo_hinh.py
++++ b/dashboard/web/mo_hinh.py
+@@ -132,7 +132,9 @@ def van_tay_du_lieu(b4):
+     """SHA-256 của đúng các cột mô hình dùng – để biết file .pkl có được huấn luyện trên dữ liệu hiện tại không."""
+     d = du_lieu_du_bao(b4)
+     cot = KEY + FIN + CAT + ["co_su_kien", NHAN]
+-    return hashlib.sha256(d[cot].round(8).to_csv(index=False).encode()).hexdigest()
++    # Cố định ký tự xuống dòng: mặc định to_csv dùng os.linesep nên Windows (\r\n) và Linux/Streamlit Cloud (\n)
++    # cho vân tay khác nhau với cùng dữ liệu. Giữ "\r\n" để khớp thong_tin.json đã xuất trên máy Windows của nhóm.
++    return hashlib.sha256(d[cot].round(8).to_csv(index=False, lineterminator="\r\n").encode()).hexdigest()
+ 
+ 
+ def xuat(kq, b4, thu_muc):

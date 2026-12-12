@@ -1,0 +1,17 @@
+﻿Model,ma_nh,so_dung,so_quy
+Financial + General Event,ACB,2,4
+Financial + General Event,BID,3,4
+Financial + General Event,CTG,4,4
+Financial + General Event,MBB,2,4
+Financial + General Event,STB,3,4
+Financial + General Event,TCB,2,4
+Financial + General Event,VCB,2,4
+Financial + General Event,VPB,2,4
+Financial Only,ACB,1,4
+Financial Only,BID,3,4
+Financial Only,CTG,2,4
+Financial Only,MBB,2,4
+Financial Only,STB,3,4
+Financial Only,TCB,2,4
+Financial Only,VCB,2,4
+Financial Only,VPB,1,4

@@ -62,8 +62,8 @@ dashboard/
 │   ├── mo_hinh.py         # Logistic Regression, K-Means, PCA theo đúng code của Quân
 │   ├── giao_dien.py       # nhận diện: bảng màu sáng/tối, CSS, số kiểu Việt, thẻ và thành phần HTML (đổi màu ở đây)
 │   └── bieu_do.py         # biểu đồ Plotly, màu theo giao diện sáng/tối
-├── assets/                # logo, icon, sơ đồ kiến trúc (so_do_kien_truc.svg cho web, .png 16:9 cho ppt)
-├── ve_so_do.py            # vẽ lại sơ đồ kiến trúc: py ve_so_do.py
+├── assets/                # logo, icon, sơ đồ kiến trúc (so_do_kien_truc.png) và sơ đồ quy trình (so_do_quy_trinh_web.png cho web, .png 16:9 cho báo cáo/ppt, so_do_quy_trinh_gon.png bản gọn không có lưới)
+├── ve_so_do.py            # vẽ lại cả hai bản sơ đồ quy trình: py ve_so_do.py
 ├── .streamlit/config.toml # theme sáng/tối than chì + vàng đồng, font Inter (chữ) + JetBrains Mono (số) + Merriweather (câu nhận định)
 ├── src/                   # bản sao code của Nghi (config, data_loader, thong_ke) – KHÔNG sửa ở đây
 ├── data/                  # 6 bảng CSV + data_dictionary.csv của Hân

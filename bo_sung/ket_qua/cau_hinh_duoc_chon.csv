@@ -1,0 +1,3 @@
+﻿mo_hinh,C,auc_tb,auc_dlc,accuracy_tb,f1_tb,so_fold,quy_tac
+M2: Tài chính + cờ sự kiện,0.1,0.5401515151515152,0.13651716946007966,0.4791666666666667,0.5309405813607494,3,"AUC cao nhất, hòa (< 0,005) thì chọn ít biến rồi C nhỏ"
+M2: Tài chính + cờ sự kiện,1.0,0.5427510398098633,0.14555773437444142,0.5208333333333334,0.5660908888724145,3,AUC xác thực trung bình cao nhất

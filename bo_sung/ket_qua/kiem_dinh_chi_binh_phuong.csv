@@ -1,0 +1,3 @@
+﻿bien,n,bang_tan_so,ty_le_tang_%,chi2,bac_tu_do,p_value,ky_vong_nho_nhat,cramer_v,ket_luan
+Có sự kiện trong quý,160,"{0: {0: 25, 1: 45}, 1: {0: 47, 1: 43}}","{0: 65.3, 1: 48.9}",3.6940836940836936,1,0.0546057677658057,31.5,0.15194743527951726,Chưa đủ cơ sở bác bỏ H0 (độc lập)
+Nhóm sở hữu,160,"{0: {'Quốc doanh': 30, 'Tư nhân': 40}, 1: {'Quốc doanh': 30, 'Tư nhân': 60}}","{'Quốc doanh': 50.0, 'Tư nhân': 60.0}",1.1445502645502645,1,0.28469288285467387,26.25,0.0845780063222062,Chưa đủ cơ sở bác bỏ H0 (độc lập)

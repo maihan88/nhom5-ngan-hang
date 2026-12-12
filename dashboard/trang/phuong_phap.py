@@ -88,7 +88,7 @@ with gd.the("quy-trinh"):
                       f"<b class='num' style='font-size:.78rem;color:var(--nhan-chu)'>{n}</b><span class='nguon'>{ng}</span></div>"
                       f"<b>{t}</b><span style='font-size:.84rem;color:var(--muc2);line-height:1.5'>{mt}</span></div>"
                       for n, t, ng, mt in BUOC) + "</div>")
-    so_do = GOC / "assets" / "so_do_kien_truc_web.png"   # vẽ bằng ve_so_do.py
+    so_do = GOC / "assets" / "so_do_quy_trinh_web.png"   # vẽ bằng ve_so_do.py
     if so_do.exists():
         with st.expander("Sơ đồ quy trình"):
             st.image(str(so_do), width="stretch", output_format="PNG")
