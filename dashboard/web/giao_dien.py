@@ -43,7 +43,7 @@ BANG_MAU = {
         "so": SO,
     },
 }
-MAU = BANG_MAU["light"]   # bản sáng cố định cho ve_so_do.py (sơ đồ kiến trúc, vẽ ngoài Streamlit)
+MAU = BANG_MAU["light"]   # bản sáng cố định cho ve_so_do.py (sơ đồ quy trình, vẽ ngoài Streamlit)
 # Trên nền tối, các màu đậm (navy VCB, nâu VPB…) chìm mất – dùng bản sáng hơn, giữ nguyên tông
 MAU_NGAN_HANG_TOI = {"VCB": "#4E86D9", "BID": "#86B4EE", "CTG": "#BCD8F6", "TCB": "#FF6B72", "MBB": "#F2B544",
                      "ACB": "#2FC79A", "STB": "#B58BE3", "VPB": "#CDA75E"}

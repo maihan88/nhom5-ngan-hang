@@ -10,7 +10,8 @@ công bố BCTC (cuối quý + 45 ngày). Sản phẩm cuối: bản tin web **U
 | `Quan/dataset_nhom5/` | Hoàng Mạnh Quân | Logistic Regression, K-Means, PCA → `outputs/` |
 | `dashboard/` | Nguyễn Ngọc Mai Hân | Web bản tin (đọc dữ liệu + kết quả của cả nhóm) |
 
-Sơ đồ kiến trúc: `dashboard/assets/so_do_kien_truc.png` (vẽ lại bằng `py dashboard/ve_so_do.py`).
+Sơ đồ kiến trúc (các tầng của hệ thống): `dashboard/assets/so_do_kien_truc.png`.
+Sơ đồ quy trình phân tích dữ liệu (luồng xử lý, cổng kiểm tra, và đầu vào · phương pháp · công nghệ · đầu ra của từng bước): `dashboard/assets/so_do_quy_trinh.png` (bản gọn, chỉ luồng xử lý và công nghệ: `so_do_quy_trinh_gon.png`) – vẽ lại bằng `py dashboard/ve_so_do.py` khi đổi bước.
 
 ## Cài đặt (một lần)
 

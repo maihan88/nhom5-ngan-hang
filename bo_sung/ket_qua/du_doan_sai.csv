@@ -1,0 +1,29 @@
+﻿Model,ma_nh,quy,nam,actual,prediction,probability_up,dung,ty_suat_sinh_loi_quy_sau,loai_ket_qua,do_lon
+Financial + General Event,VPB,Q1,2025,1.0,0,0.4475177457491143,0,66.0373,Bỏ sót tăng (FN),66.0373
+Financial Only,VPB,Q1,2025,1.0,0,0.4988700944133377,0,66.0373,Bỏ sót tăng (FN),66.0373
+Financial + General Event,STB,Q4,2025,1.0,0,0.4914432465650554,0,16.4537,Bỏ sót tăng (FN),16.4537
+Financial Only,MBB,Q2,2025,0.0,1,0.5831396617198086,0,-14.8557,Báo tăng sai (FP),14.8557
+Financial + General Event,MBB,Q2,2025,0.0,1,0.6867677202622219,0,-14.8557,Báo tăng sai (FP),14.8557
+Financial Only,STB,Q2,2025,0.0,1,0.5323862628324738,0,-13.2671,Báo tăng sai (FP),13.2671
+Financial + General Event,BID,Q1,2025,1.0,0,0.4706563656857787,0,12.702,Bỏ sót tăng (FN),12.702
+Financial + General Event,VCB,Q1,2025,1.0,0,0.4551033591109321,0,11.0721,Bỏ sót tăng (FN),11.0721
+Financial Only,VPB,Q2,2025,0.0,1,0.5112896034506921,0,-9.738,Báo tăng sai (FP),9.738
+Financial + General Event,MBB,Q4,2025,0.0,1,0.5091502952472611,0,-9.362,Báo tăng sai (FP),9.362
+Financial Only,MBB,Q4,2025,0.0,1,0.5608440748341356,0,-9.362,Báo tăng sai (FP),9.362
+Financial Only,BID,Q2,2025,0.0,1,0.5254057274996148,0,-8.0036,Báo tăng sai (FP),8.0036
+Financial Only,VCB,Q2,2025,0.0,1,0.5578544642222382,0,-7.3077,Báo tăng sai (FP),7.3077
+Financial Only,CTG,Q4,2025,0.0,1,0.5159483860649666,0,-7.2528,Báo tăng sai (FP),7.2528
+Financial + General Event,TCB,Q2,2025,0.0,1,0.5616229378990452,0,-6.1735,Báo tăng sai (FP),6.1735
+Financial Only,TCB,Q2,2025,0.0,1,0.5979424639064221,0,-6.1735,Báo tăng sai (FP),6.1735
+Financial Only,VCB,Q4,2025,0.0,1,0.5611214389459974,0,-5.7449,Báo tăng sai (FP),5.7449
+Financial + General Event,VCB,Q4,2025,0.0,1,0.6406872692364664,0,-5.7449,Báo tăng sai (FP),5.7449
+Financial Only,ACB,Q2,2025,0.0,1,0.5594565663850887,0,-4.771,Báo tăng sai (FP),4.771
+Financial Only,ACB,Q3,2025,0.0,1,0.5642599813773861,0,-4.4099,Báo tăng sai (FP),4.4099
+Financial + General Event,ACB,Q3,2025,0.0,1,0.6817712827530021,0,-4.4099,Báo tăng sai (FP),4.4099
+Financial + General Event,TCB,Q4,2025,0.0,1,0.708021679896182,0,-3.9528,Báo tăng sai (FP),3.9528
+Financial Only,TCB,Q4,2025,0.0,1,0.5963928616989806,0,-3.9528,Báo tăng sai (FP),3.9528
+Financial Only,CTG,Q2,2025,0.0,1,0.5126723654162486,0,-2.5069,Báo tăng sai (FP),2.5069
+Financial Only,ACB,Q4,2025,0.0,1,0.5716353450292633,0,-2.3067,Báo tăng sai (FP),2.3067
+Financial + General Event,ACB,Q4,2025,0.0,1,0.6868946837409701,0,-2.3067,Báo tăng sai (FP),2.3067
+Financial Only,VPB,Q4,2025,0.0,1,0.5504019830351992,0,-0.9157,Báo tăng sai (FP),0.9157
+Financial + General Event,VPB,Q4,2025,0.0,1,0.7119061815785794,0,-0.9157,Báo tăng sai (FP),0.9157

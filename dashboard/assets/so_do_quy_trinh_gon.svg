@@ -1,0 +1,146 @@
+<svg viewBox="0 0 1280 504" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="so_do_quy_trinh_gon-title so_do_quy_trinh_gon-desc">
+<title id="so_do_quy_trinh_gon-title">Quy trình phân tích dữ liệu UpBank!</title>
+<desc id="so_do_quy_trinh_gon-desc">Dữ liệu từ VNDirect, CafeF, Vietstock và file rà soát tay được thu thập, làm sạch thành bộ dữ liệu chung, phân tích thống kê và học máy song song (mỗi nhánh chỉ chạy khi dữ liệu qua kiểm tra), rồi đồng bộ lên web UpBank!; mỗi bước ghi công nghệ sử dụng.</desc>
+<defs>
+<style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Merriweather:ital,wght@0,700;1,400&amp;display=block');</style>
+<marker id="so_do_quy_trinh_gon-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6E6A63"/></marker>
+</defs>
+<rect width="1280" height="504" fill="#F4F3F0"/>
+<line x1="200" y1="120" x2="236" y2="120" fill="none" stroke="#6E6A63" stroke-width="1.2" marker-end="url(#so_do_quy_trinh_gon-arrow)"/>
+<line x1="344" y1="232" x2="344" y2="328" fill="none" stroke="#6E6A63" stroke-width="1.2" marker-end="url(#so_do_quy_trinh_gon-arrow)"/>
+<line x1="608" y1="328" x2="608" y2="300" fill="none" stroke="#6E6A63" stroke-width="1.2" marker-end="url(#so_do_quy_trinh_gon-arrow)"/>
+<line x1="608" y1="260" x2="608" y2="232" fill="none" stroke="#6E6A63" stroke-width="1.2" marker-end="url(#so_do_quy_trinh_gon-arrow)"/>
+<line x1="872" y1="328" x2="872" y2="300" fill="none" stroke="#6E6A63" stroke-width="1.2" marker-end="url(#so_do_quy_trinh_gon-arrow)"/>
+<line x1="872" y1="260" x2="872" y2="232" fill="none" stroke="#6E6A63" stroke-width="1.2" marker-end="url(#so_do_quy_trinh_gon-arrow)"/>
+<line x1="980" y1="120" x2="1028" y2="120" fill="none" stroke="#6E6A63" stroke-width="1.2" marker-end="url(#so_do_quy_trinh_gon-arrow)"/>
+<path d="M608,76 V56 Q608,48 616,48 H1128 Q1136,48 1136,56 V76" fill="none" stroke="#6E6A63" stroke-width="1.2" marker-end="url(#so_do_quy_trinh_gon-arrow)"/>
+<line x1="1136" y1="328" x2="1136" y2="232" fill="none" stroke="#6E6A63" stroke-width="1.2" marker-end="url(#so_do_quy_trinh_gon-arrow)"/>
+<line x1="628" y1="280" x2="732" y2="280" stroke="#BF3328" stroke-width="1.2"/>
+<line x1="852" y1="280" x2="748" y2="280" stroke="#BF3328" stroke-width="1.2"/>
+<rect x="616" y="239" width="28" height="14" rx="2" fill="#F4F3F0"/>
+<text x="620" y="250" fill="#6E6A63" font-size="12" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="start" letter-spacing="0.06em">CÓ</text>
+<rect x="880" y="239" width="28" height="14" rx="2" fill="#F4F3F0"/>
+<text x="884" y="250" fill="#6E6A63" font-size="12" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="start" letter-spacing="0.06em">CÓ</text>
+<rect x="472" y="273" width="108" height="14" rx="2" fill="#F4F3F0"/>
+<text x="576" y="284" fill="#6E6A63" font-size="12" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="end" letter-spacing="0.06em">DỮ LIỆU ĐẠT?</text>
+<rect x="900" y="273" width="108" height="14" rx="2" fill="#F4F3F0"/>
+<text x="904" y="284" fill="#6E6A63" font-size="12" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="start" letter-spacing="0.06em">SẴN SÀNG ML?</text>
+<rect x="686.0" y="301" width="108" height="14" rx="2" fill="#F4F3F0"/>
+<text x="740" y="312" fill="#BF3328" font-size="12" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle" letter-spacing="0.06em">KHÔNG → DỪNG</text>
+<rect x="24" y="76" width="176" height="300" rx="6" fill="#F4F3F0"/>
+<rect x="24" y="76" width="176" height="300" rx="6" fill="rgba(23,24,28,0.025)" stroke="#8C877E" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="36" y="100" fill="#17181C" font-size="14" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600">Nguồn dữ liệu</text>
+<text x="36" y="142" fill="#17181C" font-size="16" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600">VNDirect API</text>
+<text x="36" y="160" fill="#6E6A63" font-size="12" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">BCTC, giá, sự kiện</text>
+<line x1="36" y1="176" x2="188" y2="176" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="36" y="206" fill="#17181C" font-size="16" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600">CafeF</text>
+<text x="36" y="224" fill="#6E6A63" font-size="12" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">tin công bố</text>
+<line x1="36" y1="240" x2="188" y2="240" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="36" y="270" fill="#17181C" font-size="16" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600">Vietstock</text>
+<text x="36" y="288" fill="#6E6A63" font-size="12" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">PDF CAR 31/12</text>
+<line x1="36" y1="304" x2="188" y2="304" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="36" y="334" fill="#17181C" font-size="16" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600">Rà soát tay</text>
+<text x="36" y="352" fill="#6E6A63" font-size="12" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">CSV sửa tin, CAR</text>
+<rect x="236" y="76" width="216" height="156" rx="6" fill="#F4F3F0"/>
+<rect x="236" y="76" width="216" height="156" rx="6" fill="#FFFFFF" stroke="#8C877E" stroke-width="1"/>
+<rect x="248" y="88" width="28" height="16" rx="2" fill="none" stroke="#8C877E" stroke-width="0.8"/>
+<text x="262" y="100" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-weight="600" text-anchor="middle">01</text>
+<path d="M420,88 H440 L432,97 V105 L428,103 V97 Z" fill="none" stroke="#6E6A63" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="248" y="132" fill="#17181C" font-size="16" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600">Thu thập &amp; làm sạch</text>
+<text x="248" y="151" fill="#6E6A63" font-size="12" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">8 NH · từ Q1/2021</text>
+<line x1="248" y1="164" x2="440" y2="164" stroke="#E3E0DA" stroke-width="1"/>
+<rect x="248" y="176" width="68" height="18" rx="4" fill="#EFEDE8" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="282.0" y="189" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">requests</text>
+<rect x="322" y="176" width="100" height="18" rx="4" fill="#EFEDE8" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="372.0" y="189" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">BeautifulSoup</text>
+<rect x="248" y="200" width="60" height="18" rx="4" fill="#EFEDE8" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="278.0" y="213" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">PyMuPDF</text>
+<rect x="314" y="200" width="52" height="18" rx="4" fill="#EFEDE8" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="340.0" y="213" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">pandas</text>
+<rect x="500" y="76" width="216" height="156" rx="6" fill="#F4F3F0"/>
+<rect x="500" y="76" width="216" height="156" rx="6" fill="#FFFFFF" stroke="#8C877E" stroke-width="1"/>
+<rect x="512" y="88" width="28" height="16" rx="2" fill="none" stroke="#8C877E" stroke-width="0.8"/>
+<text x="526" y="100" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-weight="600" text-anchor="middle">02</text>
+<path d="M685,106 H705" fill="none" stroke="#6E6A63" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="687" y="99" width="4" height="7" rx="1" fill="none" stroke="#6E6A63" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="693" y="93" width="4" height="13" rx="1" fill="none" stroke="#6E6A63" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="699" y="88" width="4" height="18" rx="1" fill="none" stroke="#6E6A63" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="512" y="132" fill="#17181C" font-size="16" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600">Phân tích thống kê</text>
+<text x="512" y="151" fill="#6E6A63" font-size="12" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">7 notebook Python</text>
+<line x1="512" y1="164" x2="704" y2="164" stroke="#E3E0DA" stroke-width="1"/>
+<rect x="512" y="176" width="52" height="18" rx="4" fill="#EFEDE8" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="538.0" y="189" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">pandas</text>
+<rect x="570" y="176" width="48" height="18" rx="4" fill="#EFEDE8" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="594.0" y="189" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">SciPy</text>
+<rect x="512" y="200" width="88" height="18" rx="4" fill="#EFEDE8" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="556.0" y="213" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">statsmodels</text>
+<rect x="606" y="200" width="52" height="18" rx="4" fill="#EFEDE8" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="632.0" y="213" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">Plotly</text>
+<rect x="764" y="76" width="216" height="156" rx="6" fill="#F4F3F0"/>
+<rect x="764" y="76" width="216" height="156" rx="6" fill="#FFFFFF" stroke="#8C877E" stroke-width="1"/>
+<rect x="776" y="88" width="28" height="16" rx="2" fill="none" stroke="#8C877E" stroke-width="0.8"/>
+<text x="790" y="100" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-weight="600" text-anchor="middle">03</text>
+<path d="M952,102 L966,102 L959,90 Z" fill="none" stroke="#6E6A63" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="952" cy="102" r="3" fill="#FFFFFF" stroke="#6E6A63" stroke-width="1.5"/>
+<circle cx="966" cy="102" r="3" fill="#FFFFFF" stroke="#6E6A63" stroke-width="1.5"/>
+<circle cx="959" cy="90" r="3" fill="#FFFFFF" stroke="#6E6A63" stroke-width="1.5"/>
+<text x="776" y="132" fill="#17181C" font-size="16" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600">Học máy</text>
+<text x="776" y="151" fill="#6E6A63" font-size="12" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">dự báo · phân nhóm</text>
+<line x1="776" y1="164" x2="968" y2="164" stroke="#E3E0DA" stroke-width="1"/>
+<rect x="776" y="176" width="92" height="18" rx="4" fill="#EFEDE8" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="822.0" y="189" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">scikit-learn</text>
+<rect x="874" y="176" width="52" height="18" rx="4" fill="#EFEDE8" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="900.0" y="189" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">pandas</text>
+<rect x="776" y="200" width="80" height="18" rx="4" fill="#EFEDE8" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="816.0" y="213" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">matplotlib</text>
+<polygon points="608,260 628,280 608,300 588,280" fill="#FFFFFF" stroke="#44464D" stroke-width="1.2"/>
+<polygon points="872,260 892,280 872,300 852,280" fill="#FFFFFF" stroke="#44464D" stroke-width="1.2"/>
+<circle cx="740" cy="280" r="8" fill="#FFFFFF" stroke="#BF3328" stroke-width="1.2"/>
+<path d="M736,276 L744,284 M744,276 L736,284" stroke="#BF3328" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M236,328 H1244 A10,24 0 0 1 1244,376 H236 Z" fill="#ECE9E3" stroke="#8C877E" stroke-width="1"/>
+<ellipse cx="236" cy="352" rx="10" ry="24" fill="#E3E0DA" stroke="#8C877E" stroke-width="1"/>
+<text x="264" y="358" fill="#17181C" font-size="16" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="600">Bộ dữ liệu chuẩn</text>
+<text x="436" y="358" fill="#44464D" font-size="12" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">6 bảng CSV · 1 dòng = 1 ngân hàng × 1 quý · từ điển dữ liệu</text>
+<rect x="1028" y="76" width="216" height="156" rx="8" fill="#F4F3F0"/>
+<rect x="1028" y="76" width="216" height="156" rx="8" fill="#F6EDD9" stroke="#9A6F1E" stroke-width="1.4"/>
+<line x1="1028" y1="100" x2="1244" y2="100" stroke="#9A6F1E" stroke-opacity="0.45" stroke-width="1"/>
+<circle cx="1042" cy="88" r="3.5" fill="#9A6F1E" fill-opacity="0.45"/>
+<circle cx="1054" cy="88" r="3.5" fill="#9A6F1E" fill-opacity="0.45"/>
+<circle cx="1066" cy="88" r="3.5" fill="#9A6F1E" fill-opacity="0.45"/>
+<rect x="1204" y="80" width="28" height="16" rx="2" fill="none" stroke="#9A6F1E" stroke-width="0.8"/>
+<text x="1218" y="92" fill="#8A6416" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-weight="600" text-anchor="middle">04</text>
+<rect x="1040" y="112" width="32" height="32" rx="8" fill="#E2B65A"/>
+<polyline points="1046.5,134 1052.5,128 1056.5,131 1065,122.5" fill="none" stroke="#16181D" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1060,122.5 1065,122.5 1065,127.5" fill="none" stroke="#16181D" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1084" y="127" fill="#17181C" font-size="16" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="700">UpBank<tspan fill="#8A6416">!</tspan></text>
+<text x="1084" y="143" fill="#6E6A63" font-size="12" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">bản tin 7 trang</text>
+<line x1="1040" y1="164" x2="1232" y2="164" stroke="#9A6F1E" stroke-opacity="0.3" stroke-width="1"/>
+<rect x="1040" y="176" width="72" height="18" rx="4" fill="#FBF6EA" stroke="#DCC9A0" stroke-width="0.8"/>
+<text x="1076.0" y="189" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">Streamlit</text>
+<rect x="1118" y="176" width="52" height="18" rx="4" fill="#FBF6EA" stroke="#DCC9A0" stroke-width="0.8"/>
+<text x="1144.0" y="189" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">Plotly</text>
+<rect x="1176" y="176" width="52" height="18" rx="4" fill="#FBF6EA" stroke="#DCC9A0" stroke-width="0.8"/>
+<text x="1202.0" y="189" fill="#44464D" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">joblib</text>
+<line x1="24" y1="404" x2="1256" y2="404" stroke="#CFCAC0" stroke-width="1"/>
+<text x="24" y="432" fill="#6E6A63" font-size="11" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" letter-spacing="0.12em">CHÚ GIẢI</text>
+<rect x="112" y="420" width="28" height="16" rx="3" fill="#FFFFFF" stroke="#8C877E" stroke-width="1"/>
+<text x="148" y="432" fill="#44464D" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif">Bước xử lý</text>
+<rect x="240" y="420" width="28" height="16" rx="3" fill="rgba(23,24,28,0.025)" stroke="#8C877E" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="276" y="432" fill="#44464D" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif">Nguồn bên ngoài</text>
+<path d="M405,420 H425 A4,8 0 0 1 425,436 H405 Z" fill="#ECE9E3" stroke="#8C877E" stroke-width="1"/>
+<ellipse cx="405" cy="428" rx="4" ry="8" fill="#E3E0DA" stroke="#8C877E" stroke-width="1"/>
+<text x="437" y="432" fill="#44464D" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif">Dữ liệu dùng chung</text>
+<polygon points="589,420 597,428 589,436 581,428" fill="#FFFFFF" stroke="#44464D" stroke-width="1.2"/>
+<text x="605" y="432" fill="#44464D" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif">Cổng kiểm tra</text>
+<rect x="716" y="420" width="28" height="16" rx="3" fill="#F6EDD9" stroke="#9A6F1E" stroke-width="1.4"/>
+<text x="752" y="432" fill="#44464D" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif">Sản phẩm cuối</text>
+<rect x="863" y="421" width="28" height="14" rx="3" fill="#EFEDE8" stroke="#CFCAC0" stroke-width="0.8"/>
+<text x="877" y="431" fill="#44464D" font-size="9" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" text-anchor="middle">py</text>
+<text x="899" y="432" fill="#44464D" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif">Công nghệ</text>
+<line x1="984" y1="428" x2="1014" y2="428" stroke="#6E6A63" stroke-width="1.2" marker-end="url(#so_do_quy_trinh_gon-arrow)"/>
+<text x="1024" y="432" fill="#44464D" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif">Luồng dữ liệu</text>
+<circle cx="1143" cy="428" r="7" fill="#FFFFFF" stroke="#BF3328" stroke-width="1.2"/>
+<path d="M1140,425 L1146,431 M1146,425 L1140,431" stroke="#BF3328" stroke-width="1.3" stroke-linecap="round"/>
+<text x="1159" y="432" fill="#44464D" font-size="11" font-family="Inter, 'Segoe UI', Arial, sans-serif">Dừng</text>
+<text x="24" y="476" fill="#44464D" font-size="14" font-family="Merriweather, Georgia, serif" font-style="italic">Một lệnh chạy cả chuỗi: <tspan font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-style="normal" font-size="12" fill="#17181C">py chay_tat_ca.py</tspan> — bước nào lỗi thì dừng tại đó, web giữ nguyên bản cũ.</text>
+</svg>

@@ -11,3 +11,11 @@ __pycache__/
 
 # PDF báo cáo tỷ lệ an toàn vốn (nặng, tải lại được từ link trong data/raw/car_bao_cao/*.json)
 Han/PTDL_3/data/raw/car_bao_cao/pdf/
+
+# Sản phẩm nộp bài (báo cáo, slide, video, gói zip) – giữ trên máy, không đưa lên repo
+BaoCao/
+Slides/
+Video/
+71DAEE10012_*.zip
+71DAEE10012_Nhom05_DanhSachNhom.docx
+Claude outputs/
