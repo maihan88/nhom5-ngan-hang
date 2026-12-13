@@ -68,21 +68,19 @@ with gd.the("cau-hoi"):
 nam_car = sorted(b4.loc[b4["car_nguon"].isin(cf.CAR_NGUON_SO_THAT), "nam"].unique())
 nam_cuoi = int(b4["nam"].max())
 BUOC = [
-    ("01", "Thu thập", "Mai Hân", "Báo cáo tài chính quý, nợ xấu, giá cổ phiếu và sự kiện quyền từ VNDirect; CAR từ báo cáo tỷ lệ an toàn vốn của ngân hàng (PDF); "
-     "tin công bố thông tin từ CafeF. Lưu bản gốc để đối chiếu."),
-    ("02", "Làm sạch", "Mai Hân", "Thống nhất đơn vị; tính ROA, ROE, NIM, LDR, tăng trưởng, EPS, BVPS, P/E, P/B; quý chưa có "
-     "CAR công bố dùng số cuối năm gần nhất; xếp tin vào 6 loại sự kiện, có rà soát tay."),
-    ("03", "Định nghĩa “tăng”", "Mai Hân", "Giá 45 ngày sau khi kết thúc quý sau (lúc báo cáo tài chính đã công bố) "
-     "cao hơn cùng mốc của quý này."),
-    ("04", "Thống kê", "Gia Nghi", "Xếp hạng ROA, ROE cả năm; tăng trưởng đều; so sánh quốc doanh – tư nhân; P/B so với ROE; "
-     "đo mức độ đi cùng nhau giữa chỉ số tài chính và giá cổ phiếu."),
-    ("05", "Mô hình", "Mạnh Quân", f"Mô hình xác suất tăng giá học từ {b4['nam'].min()}–{nam_test - 1}, thử trên {nam_test}; "
-     "gom ngân hàng thành nhóm theo đặc điểm tài chính."),
-    ("06", "Bản tin", "Mai Hân", "Khi có quý mới, số liệu, câu nhận định và mô hình đều được tính lại tự động."),
+    ("01", "Thu thập", "Mai Hân", "Báo cáo tài chính, nợ xấu, giá cổ phiếu từ VNDirect; CAR từ báo cáo của ngân hàng; "
+     "tin doanh nghiệp từ CafeF."),
+    ("02", "Làm sạch", "Mai Hân", "Thống nhất đơn vị, tính các chỉ số (ROA, ROE, NIM, P/B…), xếp tin vào 6 loại sự kiện."),
+    ("03", "Định nghĩa “tăng”", "Mai Hân", "So giá 45 ngày sau khi quý kế tiếp kết thúc với cùng mốc của quý này – "
+     "lúc báo cáo tài chính đã công bố."),
+    ("04", "Thống kê", "Gia Nghi", "Xếp hạng sinh lời, so sánh quốc doanh – tư nhân, P/B so với ROE, chỉ số nào đi cùng giá."),
+    ("05", "Mô hình", "Mạnh Quân", f"Dự báo xác suất tăng giá (học {b4['nam'].min()}–{nam_test - 1}, thử {nam_test}); "
+     "gom ngân hàng cùng “kiểu” tài chính."),
+    ("06", "Bản tin", "Mai Hân", "Có quý mới là số liệu, nhận định và mô hình tự tính lại."),
 ]
 with gd.the("quy-trinh"):
     gd.tieu_the("Quy trình")
-    st.html("<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:6px'>"
+    st.html("<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(max(220px,30%),1fr));gap:12px;margin-top:6px'>"
             + "".join(f"<div style='border:1px solid var(--ke);border-radius:10px;padding:14px;background:var(--mat2);"
                       f"display:flex;flex-direction:column;gap:6px'><div style='display:flex;justify-content:space-between'>"
                       f"<b class='num' style='font-size:.78rem;color:var(--nhan-chu)'>{n}</b><span class='nguon'>{ng}</span></div>"
@@ -138,24 +136,20 @@ with c2:
                             ("MQ", "Hoàng Mạnh Quân", "Logistic Regression, K-Means, PCA")]))
 
 # ---- Giới hạn -----------------------------------------------------------------------------------------------------
+thieu_car = (f"{nam_car[-1] + 1}" if nam_car[-1] + 1 == nam_cuoi else f"{nam_car[-1] + 1}–{nam_cuoi}")
 GIOI_HAN = [
-    ("CAR chỉ có số cuối năm", f"Số công bố {nam_car[0]}–{nam_car[-1]}; các quý khác dùng số cuối năm gần nhất."
-     + (f" Năm {nam_car[-1] + 1}–{nam_cuoi} chưa có số công bố." if nam_car[-1] < nam_cuoi else "")),
-    ("ROA, ROE, NIM theo quý được năm hóa", "Nhân 4 nên dao động hơn số cả năm; phần xếp hạng dùng số cả năm, phần định "
-     "giá dùng ROE 4 quý gần nhất."),
-    ("P/E, P/B tính bằng báo cáo của chính quý đó", "Báo cáo công bố khoảng một tháng sau cuối quý; số cổ phiếu lấy từ vốn góp "
-     "/ mệnh giá, chưa trừ cổ phiếu quỹ."),
-    ("Tin được phân loại tự động", "Tin hợp tác, chuyển đổi số 2021–2024 có thể bị thiếu; tin từ 2026 chưa được rà soát tay."),
-    ("Mô hình học trên ít dữ liệu", f"Học từ {kq['n_train']} quý-ngân hàng, thử trên {kq['n_test']} – kết quả chỉ để "
-     "tham khảo, không phải khuyến nghị đầu tư."),
-    ("Số liệu có thể được điều chỉnh hồi tố", "Báo cáo có thể là bản sau kiểm toán; giá điều chỉnh thay đổi khi có cổ tức mới."),
+    ("CAR", "Chỉ có số cuối năm; quý khác dùng số cuối năm gần nhất"
+     + (f", {thieu_car} chưa công bố." if nam_car[-1] < nam_cuoi else ".")),
+    ("ROA, ROE, NIM", "Số quý đã nhân 4 để quy ra năm, nên dao động mạnh hơn số cả năm."),
+    ("P/E, P/B", "Dùng báo cáo của chính quý đó – công bố khoảng một tháng sau cuối quý."),
+    ("Tin doanh nghiệp", f"Phân loại tự động theo tiêu đề; tin năm {nam_cuoi} chưa rà soát tay."),
+    ("Mô hình", f"Chỉ {kq['n_train']} quan sát để học – để tham khảo, không phải khuyến nghị đầu tư."),
 ]
 with gd.the("gioi-han"):
-    gd.tieu_the("Giới hạn khi đọc số liệu")
-    st.html("<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:6px'>"
-            + "".join(f"<div style='display:flex;gap:12px;padding:12px 14px;border-radius:10px;background:var(--mat2)'>"
-                      f"<span class='i-tron'>i</span><div><b style='font-size:.9rem'>{t}</b>"
-                      f"<div style='font-size:.84rem;color:var(--muc2);margin-top:2px'>{mt}</div></div></div>"
-                      for t, mt in GIOI_HAN) + "</div>")
+    gd.tieu_the("Lưu ý khi đọc số liệu")
+    st.html("<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));column-gap:36px'>"
+            + "".join(f"<div style='display:grid;grid-template-columns:130px 1fr;gap:12px;padding:10px 0;"
+                      f"border-top:1px solid var(--ke);font-size:.88rem;line-height:1.5'><b>{t}</b>"
+                      f"<span style='color:var(--muc2)'>{mt}</span></div>" for t, mt in GIOI_HAN) + "</div>")
 
 gd.chan_trang()
