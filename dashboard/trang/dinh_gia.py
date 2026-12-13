@@ -180,32 +180,45 @@ nhom = b4[b4["ky"].isin(ds_ky)].groupby("loai_hinh_so_huu")[["pb", "roe_4_quy"]]
 qd, tn = cf.NHOM_QUOC_DOANH, cf.NHOM_TU_NHAN
 
 
-def _rho(ten):
-    r = tong.loc[ten]
-    return f"ρ = {so(r['spearman_rho'], 2, '')} ({'có ý nghĩa' if r['spearman_p'] < 0.05 else 'không có ý nghĩa'}, " \
-           f"p = {so(r['spearman_p'], 3, '')})"
+gop, nh_tb = tong.loc["loai_bien_dong_chung"], tong.loc["cap_ngan_hang"]
+so_quy_ro = int((quy_kd["spearman_p"] < 0.05).sum())
+if gop["spearman_p"] >= 0.05:
+    tra_loi, giai_thich = "Không.", "ROE cao hơn không đi kèm P/B cao hơn."
+elif gop["spearman_rho"] < 0.4:
+    tra_loi, giai_thich = "Chỉ một phần.", "ROE cao hơn chỉ nhích P/B lên chút ít; thứ thị trường trả thêm là nhóm sở hữu."
+else:
+    tra_loi, giai_thich = "Có.", "Ngân hàng ROE cao hơn thường có P/B cao hơn."
 
+pb_qd, pb_tn = nhom.loc[qd, "pb"], nhom.loc[tn, "pb"]
+cot_pb = "".join(
+    f"<div style='display:flex;align-items:center;gap:8px;font-size:.8rem'><span style='width:84px;white-space:nowrap;color:var(--muc2)'>{t}</span>"
+    f"<div style='flex:1;height:8px;border-radius:4px;background:var(--mat2)'><div style='width:{v / max(pb_qd, pb_tn) * 100:.0f}%;"
+    f"height:100%;border-radius:4px;background:{cf.MAU_NHOM[n]}'></div></div>"
+    f"<b class='num' style='width:44px;text-align:right'>{so(v, 2, '')}</b></div>"
+    for n, t, v in [(qd, qd, pb_qd), (tn, tn, pb_tn)])
+dong = [
+    (f"{so_quy_ro}/{len(quy_kd)}", "quý thấy ROE và P/B đi cùng nhau rõ ràng", ""),
+    (f"ρ {so(gop['spearman_rho'], 2, '')}", "gộp mọi quý: có liên hệ nhưng rất yếu (thang 0–1)", ""),
+    ("P/B", f"Cùng ROE ≈ {so((nhom.loc[qd, 'roe_4_quy'] + nhom.loc[tn, 'roe_4_quy']) / 2, 0)}, quốc doanh vẫn được "
+            "định giá cao hơn hẳn", cot_pb),
+]
 
 with gd.the("roe-gia"):
-    gd.tieu_the("Thị trường có trả giá theo ROE không?",
-                "Chỉ một phần: P/B đi cùng ROE rất yếu, khoảng cách lớn nhất đến từ nhóm sở hữu")
-    o = [
-        ("Trong từng quý (8 ngân hàng)",
-         f"{int((quy_kd['spearman_p'] < 0.05).sum())}/{len(quy_kd)} quý có tương quan rõ giữa ROE và P/B; "
-         f"hệ số trung vị ρ = {so(quy_kd['spearman_rho'].median(), 2, '')}."),
-        ("Gộp mọi quý, bỏ biến động chung của thị trường",
-         f"{_rho('loai_bien_dong_chung')} – cùng một quý, ngân hàng ROE cao hơn chỉ nhỉnh hơn chút ít về P/B."),
-        ("Bình quân cả giai đoạn từng ngân hàng", f"{_rho('cap_ngan_hang')} – không có quan hệ."),
-        ("Quốc doanh và tư nhân",
-         f"P/B bình quân {qd.lower()} {so(nhom.loc[qd, 'pb'], 2, ' lần')}, {tn.lower()} {so(nhom.loc[tn, 'pb'], 2, ' lần')} "
-         f"trong khi ROE 4 quý tương đương ({so(nhom.loc[qd, 'roe_4_quy'], 1)} và {so(nhom.loc[tn, 'roe_4_quy'], 1)}) – "
-         "thị trường trả thêm cho quy mô, vị thế và sự hậu thuẫn của Nhà nước."),
-    ]
-    st.html("<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:4px'>"
-            + "".join(f"<div style='padding:12px 14px;border-radius:10px;background:var(--mat2)'><b style='font-size:.9rem'>"
-                      f"{e(t)}</b><div style='font-size:.85rem;color:var(--muc2);margin-top:4px;line-height:1.5'>{mt}</div></div>"
-                      for t, mt in o) + "</div>")
-    gd.canh_bao("P/E, P/B dùng báo cáo tài chính của chính quý đó, công bố khoảng một tháng sau khi quý kết thúc, nên không "
-                "phải con số nhà đầu tư thấy được ngay ngày cuối quý. Chỉ để tham khảo, không phải khuyến nghị đầu tư.")
+    gd.tieu_the("Thị trường có trả giá theo ROE không?")
+    st.html(
+        "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 36px;"
+        "align-items:center'>"
+        f"<div><div style='font-family:Merriweather,Georgia,serif;font-size:1.9rem;font-weight:700;color:var(--nhan-chu);"
+        f"line-height:1.2'>{tra_loi}</div><div style='font-size:.95rem;color:var(--muc2);margin-top:6px;line-height:1.5'>"
+        f"{giai_thich}</div></div><div>"
+        + "".join(f"<div style='display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;padding:11px 0;"
+                  f"{'' if i == 0 else 'border-top:1px solid var(--ke)'}'><b class='num' style='font-size:1.25rem'>{s}</b>"
+                  f"<div style='display:flex;flex-direction:column;gap:6px'><span style='font-size:.88rem;color:var(--muc2)'>"
+                  f"{t}</span>{x}</div></div>" for i, (s, t, x) in enumerate(dong))
+        + "</div></div>")
+    gd.nguon(f"Tương quan hạng Spearman giữa P/B và ROE 4 quý, {ds_ky[0][:4]}–{ds_ky[-1][:4]} · bình quân cả giai đoạn "
+             f"từng ngân hàng: ρ = {so(nh_tb['spearman_rho'], 2, '')}, "
+             f"{'có' if nh_tb['spearman_p'] < 0.05 else 'không có'} ý nghĩa ·P/B bình quân theo nhóm · "
+             "chỉ để tham khảo, không phải khuyến nghị đầu tư")
 
 gd.chan_trang()
