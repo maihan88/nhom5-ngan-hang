@@ -41,11 +41,16 @@ def _ky_cuoi() -> pd.Period:
     dùng khi cần tái lập đúng bộ dữ liệu của báo cáo (Q1/2021–Q3/2026).
     """
     chot = os.environ.get("PTDL_DEN_QUY", "").strip().upper()
-    if chot:
-        return pd.Period(chot, freq="Q")
     ky = pd.Period(date.today(), freq="Q") - 1
     while ky.end_time.date() + timedelta(days=LABEL_LAG_DAYS) > date.today():
         ky -= 1
+    if chot:
+        ky_chot = pd.Period(chot, freq="Q")  # sai định dạng (vd 2026Q5, abc) -> DateParseError
+        # Quý chưa qua hạn công bố BCTC thì chưa đủ dữ liệu: dừng ngay, không âm thầm tạo các dòng thiếu số liệu
+        if ky_chot > ky:
+            raise ValueError(f"PTDL_DEN_QUY = {chot}: quý này chưa qua hạn công bố BCTC (cuối quý + "
+                             f"{LABEL_LAG_DAYS} ngày); quý mới nhất có thể chốt là {ky}.")
+        return ky_chot
     return ky
 
 

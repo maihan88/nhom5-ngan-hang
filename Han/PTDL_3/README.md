@@ -4,7 +4,7 @@ Phụ trách: **Nguyễn Ngọc Mai Hân** (giai đoạn thu thập & làm sạc
 Bàn giao cho: Hoàng Ngọc Gia Nghi (thống kê) và Hoàng Mạnh Quân (Machine Learning).
 
 Phạm vi: 8 ngân hàng (VCB, BID, CTG, TCB, MBB, ACB, STB, VPB), từ Q1/2021 đến quý gần nhất đã qua hạn công bố
-BCTC (cuối quý + 45 ngày). Bản dùng cho báo cáo chốt ở Q1/2021 – Q2/2026 (176 dòng), giá đến 28/10/2026; tái lập đúng bộ đó
+BCTC (cuối quý + 45 ngày). Bản dùng cho báo cáo chốt ở Q1/2021 – Q3/2026 (184 dòng), giá đến 13/11/2026; tái lập đúng bộ đó
 bằng biến môi trường `PTDL_DEN_QUY` và `PTDL_GIA_DEN` (xem mục 2).
 
 ## 1. Nguồn dữ liệu đã chọn và lý do

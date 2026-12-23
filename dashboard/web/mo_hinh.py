@@ -132,7 +132,9 @@ def van_tay_du_lieu(b4):
     """SHA-256 của đúng các cột mô hình dùng – để biết file .pkl có được huấn luyện trên dữ liệu hiện tại không."""
     d = du_lieu_du_bao(b4)
     cot = KEY + FIN + CAT + ["co_su_kien", NHAN]
-    return hashlib.sha256(d[cot].round(8).to_csv(index=False).encode()).hexdigest()
+    # Cố định ký tự xuống dòng: mặc định to_csv dùng os.linesep nên Windows (\r\n) và Linux/Streamlit Cloud (\n)
+    # cho vân tay khác nhau với cùng dữ liệu. Giữ "\r\n" để khớp thong_tin.json đã xuất trên máy Windows của nhóm.
+    return hashlib.sha256(d[cot].round(8).to_csv(index=False, lineterminator="\r\n").encode()).hexdigest()
 
 
 def xuat(kq, b4, thu_muc):

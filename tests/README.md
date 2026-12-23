@@ -16,7 +16,7 @@ py -m pip install pytest
 Ở thư mục gốc dự án:
 
 ```powershell
-py tests/chay_kiem_thu.py --lan 1     # chạy bộ kiểm thử, ghi tests/ket_qua/ket_qua_kiem_thu_lan1.csv
+py tests/chay_kiem_thu.py --lan 2     # chạy bộ kiểm thử, ghi tests/ket_qua/ket_qua_kiem_thu_lan2.csv
 py tests/chay_kiem_thu.py --chi-ve    # chỉ tổng hợp và vẽ lại biểu đồ từ các file kết quả đã có
 py -m pytest tests -q                 # chạy nhanh, không vẽ
 ```
@@ -36,14 +36,16 @@ Bộ kiểm thử đọc dữ liệu đã chốt của báo cáo (Q1/2021–Q3/2
 ## Kết quả và bản vá
 
 - Lần 1 (mã gốc): 15/20 lượt chạy đạt (17 ca, TC17 có 4 dạng đầu vào); 4 lỗi được ghi ở `nhat_ky_loi.csv` (L07–L10).
-- `ban_va_loi.patch`: sửa 4 lỗi trên (21 dòng thêm, 6 dòng bớt, 5 file). Áp dụng ở thư mục gốc:
+- `ban_va_loi.patch`: sửa 4 lỗi trên (21 dòng thêm, 6 dòng bớt, 5 file). **Mã trong gói này đã áp dụng sẵn bản vá**, không cần làm gì thêm.
+- Lần 2 (sau khi áp dụng bản vá): 20/20 lượt chạy đạt.
+- Muốn xem lại kết quả lần 1 trên mã gốc, gỡ bản vá ở thư mục gốc, chạy xong thì áp dụng lại:
 
   ```powershell
+  git apply -R tests/ban_va_loi.patch
+  py tests/chay_kiem_thu.py --lan 1
   git apply tests/ban_va_loi.patch
-  py tests/chay_kiem_thu.py --lan 2
   ```
 
-- Lần 2 (sau khi áp dụng bản vá): 20/20 lượt chạy đạt.
 - `nhat_ky_loi.csv`: 10 lỗi của dự án (6 lỗi nhóm phát hiện trong quá trình làm, 4 lỗi do bộ kiểm thử phát hiện),
   mỗi lỗi có mức độ, nguyên nhân, cách sửa, kết quả kiểm thử lại và minh chứng.
 

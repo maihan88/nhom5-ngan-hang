@@ -60,7 +60,7 @@ _OTHER_RX = {name: _word_rx([name]) for name in OTHER_BANKS}
 
 def banks_mentioned(text: str) -> set[str]:
     """Tập ngân hàng (trong & ngoài phạm vi) được nhắc tới trong đoạn văn bản."""
-    text = _nfc(text or "")
+    text = _nfc(text) if isinstance(text, str) else ""  # NaN/None/số -> chuỗi rỗng
     found = {c for c, rx in _BANK_RX.items() if rx.search(text)}
     found |= {n for n, rx in _OTHER_RX.items() if rx.search(text)}
     return found
@@ -77,7 +77,9 @@ _RULES = [(cat, _compile(r.get("any")), _compile(r.get("require")), _compile(r.g
 
 def classify(title: str) -> str | None:
     """Trả về mã loai_su_kien hoặc None nếu là tin thường quy / không thuộc nhóm nào."""
-    t = " " + _nfc(title or "").lower() + " "
+    if not isinstance(title, str):  # None, NaN (ô trống khi đọc CSV), số... -> không phải tin
+        return None
+    t = " " + _nfc(title).lower() + " "
     if _EXCLUDE_RE.search(t):
         return None
     for cat, any_rx, req_rx, deny_rx in _RULES:
@@ -95,7 +97,9 @@ def is_off_target(code: str, title: str) -> bool:
     """True nếu tin không nói riêng về ngân hàng `code`:
     - tiêu đề CBTT dạng 'XXX: ...' nhưng XXX là mã khác (CafeF đôi khi gắn nhầm mã),
     - hoặc là tin tổng hợp nhắc từ INDUSTRY_NEWS_MIN_BANKS ngân hàng trở lên."""
-    m = re.match(r"^\s*([A-Z]{3}):", title or "")
+    if not isinstance(title, str):  # tiêu đề trống: không có căn cứ coi là tin ngành / sai mã
+        return False
+    m = re.match(r"^\s*([A-Z]{3}):", title)
     if m and m.group(1) != code:
         return True
     return len(banks_mentioned(title)) >= config.INDUSTRY_NEWS_MIN_BANKS
