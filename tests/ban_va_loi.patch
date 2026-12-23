@@ -1,5 +1,5 @@
 diff --git a/Han/PTDL_3/crawler/config.py b/Han/PTDL_3/crawler/config.py
-index e41afe5..d9babc7 100644
+index e41afe5..d9babc7 100755
 --- a/Han/PTDL_3/crawler/config.py
 +++ b/Han/PTDL_3/crawler/config.py
 @@ -41,11 +41,16 @@ def _ky_cuoi() -> pd.Period:
@@ -22,7 +22,7 @@ index e41afe5..d9babc7 100644
  
  
 diff --git a/Han/PTDL_3/crawler/events.py b/Han/PTDL_3/crawler/events.py
-index 0465cca..9b70dfe 100644
+index 0465cca..9b70dfe 100755
 --- a/Han/PTDL_3/crawler/events.py
 +++ b/Han/PTDL_3/crawler/events.py
 @@ -60,7 +60,7 @@ _OTHER_RX = {name: _word_rx([name]) for name in OTHER_BANKS}
@@ -57,7 +57,7 @@ index 0465cca..9b70dfe 100644
          return True
      return len(banks_mentioned(title)) >= config.INDUSTRY_NEWS_MIN_BANKS
 diff --git "a/Nghi/Nh\303\263m5-PTDL/src/thong_ke.py" "b/Nghi/Nh\303\263m5-PTDL/src/thong_ke.py"
-index 896aab4..65b0a2d 100644
+index 896aab4..65b0a2d 100755
 --- "a/Nghi/Nh\303\263m5-PTDL/src/thong_ke.py"
 +++ "b/Nghi/Nh\303\263m5-PTDL/src/thong_ke.py"
 @@ -225,6 +225,8 @@ def kiem_dinh_hai_nhom(a, b, alpha=0.05, bat_buoc=None):
@@ -70,7 +70,7 @@ index 896aab4..65b0a2d 100644
      lev = stats.levene(a, b).pvalue
      if bat_buoc:
 diff --git a/dashboard/src/thong_ke.py b/dashboard/src/thong_ke.py
-index 896aab4..65b0a2d 100644
+index 896aab4..65b0a2d 100755
 --- a/dashboard/src/thong_ke.py
 +++ b/dashboard/src/thong_ke.py
 @@ -225,6 +225,8 @@ def kiem_dinh_hai_nhom(a, b, alpha=0.05, bat_buoc=None):
@@ -83,7 +83,7 @@ index 896aab4..65b0a2d 100644
      lev = stats.levene(a, b).pvalue
      if bat_buoc:
 diff --git a/dashboard/web/mo_hinh.py b/dashboard/web/mo_hinh.py
-index 57a0478..16b73fc 100644
+index 57a0478..16b73fc 100755
 --- a/dashboard/web/mo_hinh.py
 +++ b/dashboard/web/mo_hinh.py
 @@ -132,7 +132,9 @@ def van_tay_du_lieu(b4):

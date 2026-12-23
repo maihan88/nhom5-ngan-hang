@@ -225,6 +225,8 @@ def kiem_dinh_hai_nhom(a, b, alpha=0.05, bat_buoc=None):
     Độ lớn hiệu ứng: t-test → Cohen d; Mann-Whitney → tương quan hạng biserial r (−1..1).
     """
     a, b = pd.Series(a).dropna(), pd.Series(b).dropna()
+    if min(len(a), len(b)) < 3:  # Shapiro-Wilk cần >= 3 quan sát; SciPy mới chỉ cảnh báo, trả NaN rồi chạy tiếp
+        raise ValueError(f"Mỗi nhóm cần ít nhất 3 quan sát (hiện có {len(a)} và {len(b)}).")
     sh_a, sh_b = stats.shapiro(a).pvalue, stats.shapiro(b).pvalue
     lev = stats.levene(a, b).pvalue
     if bat_buoc:

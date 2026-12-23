@@ -1,6 +1,6 @@
 # Mô tả dữ liệu trong `data/output`
 
-Phạm vi: 8 ngân hàng, từ Q1/2021 đến Q2/2026 (176 ngân hàng × quý). Mỗi bảng chỉ giữ các cột phục vụ 5 câu hỏi nghiên cứu, nguyên liệu để tính chỉ số, cột đối chiếu hoặc cột truy vết; các chỉ tiêu BCTC khác vẫn còn nguyên trong `data/raw/`.
+Phạm vi: 8 ngân hàng, từ Q1/2021 đến Q3/2026 (184 ngân hàng × quý). Mỗi bảng chỉ giữ các cột phục vụ 6 câu hỏi phân tích, nguyên liệu để tính chỉ số, cột đối chiếu hoặc cột truy vết; các chỉ tiêu BCTC khác vẫn còn nguyên trong `data/raw/`.
 
 | Mã | Ngân hàng | Loại hình |
 |---|---|---|
@@ -24,12 +24,12 @@ Phạm vi: 8 ngân hàng, từ Q1/2021 đến Q2/2026 (176 ngân hàng × quý).
 
 | File | Mỗi dòng là | Số dòng × cột | Dùng để |
 |---|---|---|---|
-| `bang1_tai_chinh_quy.csv` | 1 ngân hàng × 1 quý | 176 × 19 | Xem sức khỏe tài chính |
-| `bang2a_gia_ngay.csv` | 1 cổ phiếu × 1 phiên giao dịch | 11.771 × 7 | Vẽ biểu đồ giá |
-| `bang2b_gia_quy.csv` | 1 cổ phiếu × 1 quý | 176 × 12 | Xem giá tăng/giảm trong quý, nhãn dự báo |
-| `bang3a_su_kien_chi_tiet.csv` | 1 sự kiện | 146 × 11 | Xem từng sự kiện kèm link tin |
-| `bang3b_su_kien_quy.csv` | 1 ngân hàng × 1 quý | 176 × 15 | Đếm sự kiện theo quý |
-| `bang4_tong_hop.csv` | 1 ngân hàng × 1 quý | 176 × 40 | **File bàn giao chính**: ghép bảng 1 + 2b + 3b |
+| `bang1_tai_chinh_quy.csv` | 1 ngân hàng × 1 quý | 184 × 31 | Xem sức khỏe tài chính |
+| `bang2a_gia_ngay.csv` | 1 cổ phiếu × 1 phiên giao dịch | 11.867 × 7 | Vẽ biểu đồ giá |
+| `bang2b_gia_quy.csv` | 1 cổ phiếu × 1 quý | 184 × 13 | Xem giá tăng/giảm trong quý, nhãn dự báo |
+| `bang3a_su_kien_chi_tiet.csv` | 1 sự kiện | 155 × 11 | Xem từng sự kiện kèm link tin |
+| `bang3b_su_kien_quy.csv` | 1 ngân hàng × 1 quý | 184 × 15 | Đếm sự kiện theo quý |
+| `bang4_tong_hop.csv` | 1 ngân hàng × 1 quý | 184 × 55 | **File bàn giao chính**: ghép bảng 1 + 2b + 3b |
 
 ---
 
@@ -66,11 +66,31 @@ Mỗi dòng là kết quả tài chính của 1 ngân hàng trong 1 quý, lấy 
 | `roe` | Lợi nhuận trên vốn chủ sở hữu: 100 đồng vốn cổ đông sinh ra bao nhiêu đồng lãi mỗi năm. Đo khả năng sinh lời cho cổ đông |
 | `nim` | Biên lãi thuần: phần chênh lệch lãi suất ngân hàng thu được, tính theo % tài sản sinh lãi |
 | `npl` | Tỷ lệ nợ xấu: bao nhiêu % dư nợ là khoản vay khó đòi (nhóm 3–5). Càng thấp càng tốt |
-| `car` | Hệ số an toàn vốn: vốn đủ để chịu rủi ro đến mức nào. NHNN yêu cầu tối thiểu 8%. Nguồn VNDirect chỉ có 1 số/năm |
-| `car_nguon` | `cong_bo` là số CAR VNDirect có đúng kỳ đó. `tra_thu_cong` là số nhóm tự tra (BID, CTG 2022–2024, link nguồn trong `data/manual/car_tra_thu_cong.csv`). `dien_tiep_ky_truoc` là lấy lại số thật gần nhất trước đó |
+| `car` | Hệ số an toàn vốn: vốn đủ để chịu rủi ro đến mức nào. NHNN yêu cầu tối thiểu 8%. Chỉ có 1 số/năm (31/12), lấy từ báo cáo tỷ lệ an toàn vốn của ngân hàng |
+| `car_nguon` | `bao_cao_ngan_hang` là số trong báo cáo tỷ lệ an toàn vốn của ngân hàng (40 dòng; số nhập tay kèm link nguồn trong `data/manual/car_bao_cao_ngan_hang.csv`). `vndirect` là số VNDirect đúng kỳ, chỉ dùng khi chưa có báo cáo (hiện không có dòng nào). `dien_tiep_ky_truoc` là lấy lại số thật gần nhất trước đó |
 | `ldr` | Cho vay / tiền gửi khách hàng: ngân hàng đem bao nhiêu % tiền gửi đi cho vay. Cao nghĩa là cho vay mạnh, thanh khoản căng hơn |
 
 `roa`, `roe`, `nim` là số **năm hóa**: lấy số của 1 quý nhân 4 để quy ra cả năm.
+
+**Tăng trưởng** (%)
+
+| Cột | Ý nghĩa |
+|---|---|
+| `tang_truong_tin_dung_yoy`, `tang_truong_tin_dung_ytd` | Dư nợ cho vay tăng bao nhiêu % so với cùng kỳ năm trước / so với cuối năm trước |
+| `tang_truong_huy_dong_yoy`, `tang_truong_huy_dong_ytd` | Tiền gửi khách hàng tăng bao nhiêu % so với cùng kỳ năm trước / so với cuối năm trước |
+| `tang_truong_lnst_4_quy` | Tổng lợi nhuận 4 quý gần nhất tăng bao nhiêu % so với 4 quý cùng kỳ. Trống nếu kỳ gốc lỗ hoặc bằng 0 |
+| `tang_truong_lnst_luy_ke` | Lợi nhuận cộng dồn từ đầu năm tăng bao nhiêu % so với cùng kỳ. Trống nếu kỳ gốc lỗ hoặc bằng 0 |
+
+**Số liệu trên mỗi cổ phiếu, dùng để định giá**
+
+| Cột | Ý nghĩa | Đơn vị |
+|---|---|---|
+| `lnst_cong_ty_me` | Lợi nhuận sau thuế của cổ đông công ty mẹ trong quý, tử số của EPS | tỷ đồng |
+| `von_chu_so_huu_cong_ty_me` | Vốn chủ sở hữu của cổ đông công ty mẹ cuối quý, tử số của BVPS | tỷ đồng |
+| `so_co_phieu` | Số cổ phiếu cuối quý, bằng vốn góp chia mệnh giá 10.000 đồng | triệu cổ phiếu |
+| `eps_4_quy` | Lãi trên mỗi cổ phiếu, tính trên 4 quý gần nhất | đồng |
+| `bvps` | Giá trị sổ sách trên mỗi cổ phiếu cuối quý | đồng |
+| `roe_4_quy` | ROE tính trên lợi nhuận 4 quý gần nhất, dùng để so với P/B. Không thay cho `roe` | % |
 
 **Đối chiếu với VNDirect:** số ROA, ROE, NIM do VNDirect công bố (tính theo 4 quý gần nhất) không nằm trong bảng. Pipeline chỉ dùng chúng để kiểm tra chéo: tính lại chỉ số của nhóm theo cùng cách 4 quý rồi so, kết quả ở mục 5 của `bao_cao_kiem_tra.md`. LDR của VNDirect cũng không giữ vì trùng với `ldr` tự tính (lệch tối đa 0,026 điểm %).
 
@@ -78,7 +98,7 @@ Mỗi dòng là kết quả tài chính của 1 ngân hàng trong 1 quý, lấy 
 
 ## 2. `bang2a_gia_ngay.csv` – Giá cổ phiếu từng ngày
 
-Mỗi dòng là giao dịch của 1 cổ phiếu trong 1 phiên. Dữ liệu chạy từ 1/12/2020 đến 28/10/2026. Các phiên nằm ngoài Q1/2021 – Q2/2026 chỉ dùng để tính giá đầu kỳ và nhãn dự báo, nên lọc bỏ khi vẽ biểu đồ.
+Mỗi dòng là giao dịch của 1 cổ phiếu trong 1 phiên. Dữ liệu chạy từ 1/12/2020 đến 13/11/2026. Các phiên nằm ngoài Q1/2021 – Q3/2026 chỉ dùng để tính giá đầu kỳ và nhãn dự báo, nên lọc bỏ khi vẽ biểu đồ.
 
 | Cột | Ý nghĩa | Đơn vị |
 |---|---|---|
@@ -95,7 +115,7 @@ Mỗi dòng là giao dịch của 1 cổ phiếu trong 1 phiên. Dữ liệu ch�
 
 ## 3. `bang2b_gia_quy.csv` – Diễn biến giá theo quý
 
-Mỗi dòng là diễn biến giá của 1 cổ phiếu trong 1 quý, tính trên giá đã điều chỉnh.
+Mỗi dòng là diễn biến giá của 1 cổ phiếu trong 1 quý, tính trên giá đã điều chỉnh, trừ cột `gia_thuc_te_cuoi_quy`.
 
 | Cột | Ý nghĩa | Đơn vị |
 |---|---|---|
@@ -104,6 +124,7 @@ Mỗi dòng là diễn biến giá của 1 cổ phiếu trong 1 quý, tính trê
 | `so_phien_gd` | Số phiên giao dịch trong quý | phiên |
 | `gia_dau_quy` | Giá lúc bắt đầu quý, tức giá đóng cửa cuối quý trước | nghìn đồng |
 | `gia_cuoi_quy` | Giá đóng cửa cuối quý | nghìn đồng |
+| `gia_thuc_te_cuoi_quy` | Giá đóng cửa trên bảng điện phiên cuối quý, chưa điều chỉnh. Chỉ dùng để tính P/E, P/B, không dùng tính lợi suất | nghìn đồng |
 | `ty_suat_sinh_loi_quy` | Cổ phiếu tăng hay giảm bao nhiêu % trong quý, nếu giữ từ đầu đến cuối quý | % |
 | `bien_dong_gia_max_min` | Khoảng cách giữa giá cao nhất và thấp nhất trong quý (giá điều chỉnh), đo mức biến động | % |
 | `ty_suat_sinh_loi_quy_sau` | Lãi/lỗ nếu mua cổ phiếu vào **ngày thứ 45 sau khi quý kết thúc** (lúc BCTC quý đã công bố) và giữ đúng 1 quý | % |
@@ -167,19 +188,21 @@ Mỗi dòng là 1 ngân hàng × 1 quý, **kể cả quý không có sự kiện
 Mỗi dòng là 1 ngân hàng × 1 quý. Bảng này ghép 3 bảng lại, ý nghĩa từng cột giống ở bảng gốc:
 
 - **Khóa:** `ma_nh`, `quy`, `nam`
-- **Từ Bảng 1 (tài chính, 16 cột):** từ `ngay_bctc` đến `tai_san_sinh_lai`
-- **Từ Bảng 2b (giá quý, 9 cột):** từ `ngay_dau` đến `xu_huong_quy_sau`
+- **Từ Bảng 1 (tài chính, 28 cột):** từ `ngay_bctc` đến `roe_4_quy`
+- **Từ Bảng 2b (giá quý, 10 cột):** từ `ngay_dau` đến `xu_huong_quy_sau`
 - **Từ Bảng 3b (sự kiện, 12 cột):** từ `co_su_kien` đến `nguon`
+- **Chỉ có ở Bảng 4 (định giá, 2 cột):** `pe` = giá thực tế cuối quý / EPS 4 quý, `pb` = giá thực tế cuối quý / BVPS, đơn vị lần. Không dùng làm biến đầu vào dự báo
 
-**Gợi ý cột cho từng câu hỏi nghiên cứu**
+**Gợi ý cột cho từng câu hỏi phân tích (CH1–CH6 như trong báo cáo)**
 
 | Câu hỏi | Cột dùng |
 |---|---|
-| 1. Ngân hàng nào sinh lời tốt nhất | `roa`, `roe` theo `ma_nh`, `nam` |
-| 2. Quốc doanh và tư nhân có khác nhau không | `nim`, `npl`, `car`, `loai_hinh_so_huu`. Với CAR chỉ lấy các dòng `car_nguon` là `cong_bo` hoặc `tra_thu_cong` |
-| 3. Chỉ số nào liên quan tới giá | `roa`, `roe`, `nim`, `npl`, `car`, `ldr` so với `ty_suat_sinh_loi_quy` |
-| 4. Dự báo giá quý sau (Logistic Regression) | Biến đầu vào: các chỉ số tài chính, cộng thêm `co_su_kien` / `so_luong_su_kien` / `sk_tang_von`, `sk_doi_lanh_dao`, `sk_hop_tac_trung_thau`. Nhãn: `xu_huong_quy_sau`. **Không** dùng `ty_suat_sinh_loi_quy_sau` |
-| 5. Phân nhóm ngân hàng (K-Means, PCA) | Các chỉ số tài chính, chuẩn hóa trước khi phân cụm |
+| CH1. Quốc doanh và tư nhân có khác nhau không | `nim`, `npl`, `car`, `loai_hinh_so_huu`. Với CAR chỉ lấy các dòng `car_nguon` là `bao_cao_ngan_hang` hoặc `vndirect` |
+| CH2. Ai sinh lời cao, tăng trưởng đều | `roa`, `roe`, `tang_truong_*` theo `ma_nh`, `nam` |
+| CH3. Phân nhóm ngân hàng (K-Means, PCA) | Các chỉ số tài chính, chuẩn hóa trước khi phân cụm |
+| CH4. P/B có tương xứng với ROE | `roe_4_quy`, `pb`, `pe` |
+| CH5. Chỉ số nào liên quan tới giá | `roa`, `roe`, `nim`, `npl`, `car`, `ldr` so với `ty_suat_sinh_loi_quy` |
+| CH6. Dự báo giá quý sau (Logistic Regression) | Biến đầu vào: 6 chỉ số tài chính, cộng thêm `co_su_kien` hoặc 6 cột `sk_*`. Nhãn: `xu_huong_quy_sau`. **Không** dùng `ty_suat_sinh_loi_quy_sau`, `pe`, `pb` |
 
 ---
 
